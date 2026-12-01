@@ -1,21 +1,53 @@
 import 'package:flutter/material.dart';
 
-/// Placeholder theme until the teammate's UI (Google AI Studio export) arrives.
-/// Change colors here only; views read them from Theme / AppColors.
+/// Tokens taken from the HearMe prototype (Google AI Studio).
+/// Change colors here only.
 abstract class AppColors {
-  static const Color primary = Color(0xFF3949AB);
-  static const Color sos = Color(0xFFD32F2F);
-  static const Color success = Color(0xFF2E7D32);
-  static const Color warning = Color(0xFFEF6C00);
+  static const Color primary = Color(0xFF315FC7);
+  static const Color primaryLight = Color(0xFF5B87FF);
+  static const Color violet = Color(0xFF6B66FF);
+  static const Color background = Color(0xFFFAF9F6);
+  static const Color text = Color(0xFF1A1D24);
+  static const Color textMuted = Color(0xFF64748B);
+  static const Color hint = Color(0xFF94A3B8);
+  static const Color border = Color(0xFFE9ECF2);
+
+  static const Color sos = Color(0xFFC93C2D);
+  static const Color sosText = Color(0xFFB42318);
+  static const Color sosSurface = Color(0xFFFFE4E2);
+
+  static const Color helpSurface = Color(0xFFDCE9FF);
+  static const Color helpTitle = Color(0xFF16284C);
+  static const Color helpBody = Color(0xFF274073);
+
+  static const Color complaintSurface = Color(0xFFFFE699);
+  static const Color complaintTitle = Color(0xFF3D2B00);
+  static const Color complaintBody = Color(0xFF5E450A);
+  static const Color complaintArrow = Color(0xFF8B5E00);
+
+  static const Color staffSurface = Color(0xFFEAE2FF);
+  static const Color staffTitle = Color(0xFF281A59);
+  static const Color staffArrow = Color(0xFF5B3CC4);
+
+  static const LinearGradient button = LinearGradient(
+    colors: <Color>[Color(0xFF315FC7), Color(0xFF4C78EA), Color(0xFF6B66FF)],
+  );
 }
 
 abstract class AppTheme {
-  static ThemeData get light => ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
-        inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
-        filledButtonTheme: FilledButtonThemeData(
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-        ),
-      );
+  static ThemeData get light {
+    final ThemeData base = ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary, primary: AppColors.primary),
+      scaffoldBackgroundColor: AppColors.background,
+    );
+    // System font: the prototype uses Noto Sans, but the system one renders Cyrillic and every
+    // weight correctly with nothing to download.
+    return base.copyWith(
+      textTheme: base.textTheme.apply(bodyColor: AppColors.text, displayColor: AppColors.text),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+      ),
+    );
+  }
 }

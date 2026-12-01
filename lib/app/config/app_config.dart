@@ -6,6 +6,10 @@ abstract class AppConfig {
     defaultValue: 'http://localhost:3100',
   );
 
+  /// Prototype's "try it" buttons (seeded demo accounts). Turn off with --dart-define=DEMO_LOGIN=false.
+  static const bool demoLogin = bool.fromEnvironment('DEMO_LOGIN', defaultValue: true);
+  static const String demoPassword = 'demo1234'; // same value as back-end/db/seed.sql
+
   static const String childHelpline = '108';
   static const String policeHelpline = '102';
 }

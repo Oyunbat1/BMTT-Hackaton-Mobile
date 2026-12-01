@@ -18,8 +18,11 @@ class EmergencyCallBar extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: () => call(AppConfig.childHelpline),
             icon: const Icon(Icons.child_care),
-            label: const Text('108 Хүүхэд'),
-            style: OutlinedButton.styleFrom(foregroundColor: AppColors.sos),
+            label: const FittedBox(fit: BoxFit.scaleDown, child: Text('108 Хүүхэд', maxLines: 1)),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.sos,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
           ),
         ),
         const SizedBox(width: 12),
@@ -27,8 +30,11 @@ class EmergencyCallBar extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: () => call(AppConfig.policeHelpline),
             icon: const Icon(Icons.local_police_outlined),
-            label: const Text('102 Цагдаа'),
-            style: OutlinedButton.styleFrom(foregroundColor: AppColors.sos),
+            label: const FittedBox(fit: BoxFit.scaleDown, child: Text('102 Цагдаа', maxLines: 1)),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.sos,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
           ),
         ),
       ],

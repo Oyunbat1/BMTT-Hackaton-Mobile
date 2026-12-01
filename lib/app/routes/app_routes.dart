@@ -5,8 +5,13 @@ abstract class Routes {
   static const String login = '/login';
 
   static const String studentHome = '/student';
-  static const String staffInbox = '/inbox';
+  static const String staffHome = '/staff';
+  static const String management = '/management';
 
-  /// Student → SOS home, everyone else → inbox.
-  static String homeFor(AppUser user) => user.isStudent ? studentHome : staffInbox;
+  /// BEG and Ministry share the management dashboard; the server scopes what each one receives.
+  static String homeFor(AppUser user) => switch (user.role) {
+        UserRole.student => studentHome,
+        UserRole.school => staffHome,
+        UserRole.beg || UserRole.ministry => management,
+      };
 }

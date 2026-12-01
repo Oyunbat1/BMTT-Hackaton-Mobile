@@ -1,14 +1,17 @@
 import 'package:get/get.dart';
 
+import '../../pages/management/suite/management_binding.dart';
+import '../../pages/management/view/management_view.dart';
 import '../../pages/auth/suite/auth_binding.dart';
 import '../../pages/auth/view/login_view.dart';
 import '../../pages/splash/suite/splash_binding.dart';
 import '../../pages/splash/view/splash_view.dart';
-import '../../pages/staff_inbox/suite/staff_inbox_binding.dart';
-import '../../pages/staff_inbox/view/staff_inbox_view.dart';
+import '../../pages/staff_home/suite/staff_home_binding.dart';
+import '../../pages/staff_home/view/staff_home_view.dart';
 import '../../pages/student_home/suite/student_home_binding.dart';
 import '../../pages/student_home/view/student_home_view.dart';
 import 'app_routes.dart';
+import 'auth_middleware.dart';
 
 abstract class AppPages {
   static const String initial = Routes.splash;
@@ -28,11 +31,19 @@ abstract class AppPages {
       name: Routes.studentHome,
       page: () => const StudentHomeView(),
       binding: StudentHomeBinding(),
+      middlewares: <GetMiddleware>[AuthMiddleware()],
     ),
     GetPage<dynamic>(
-      name: Routes.staffInbox,
-      page: () => const StaffInboxView(),
-      binding: StaffInboxBinding(),
+      name: Routes.staffHome,
+      page: () => const StaffHomeView(),
+      binding: StaffHomeBinding(),
+      middlewares: <GetMiddleware>[AuthMiddleware()],
+    ),
+    GetPage<dynamic>(
+      name: Routes.management,
+      page: () => const ManagementView(),
+      binding: ManagementBinding(),
+      middlewares: <GetMiddleware>[AuthMiddleware()],
     ),
   ];
 }

@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+
+import '../theme/app_theme.dart';
+
+/// Press and hold for [seconds] to trigger. Releasing early cancels.
+class EmergencyButton extends StatefulWidget {
+  const EmergencyButton({super.key, required this.onTriggered, required this.onShortPress, this.seconds = 5});
+
+  final VoidCallback onTriggered;
+  final VoidCallback onShortPress;
+  final int seconds;
+
+  @override
+  State<EmergencyButton> createState() => _EmergencyButtonState();
+}
+
+class _EmergencyButtonState extends State<EmergencyButton> with SingleTickerProviderStateMixin {
+  late final AnimationController _hold =
+      AnimationController(vsync: this, duration: Duration(seconds: widget.seconds))
+        ..addStatusListener((AnimationStatus status) {
+          if (status == AnimationStatus.completed) {
+            _hold.reset();
+            widget.onTriggered();
+          }
+        });
+
+  @override
+  void dispose() {
+    _hold.dispose();
+    super.dispose();
+  }
+
+  void _release() {
+    if (!_hold.isAnimating) return;
+    final bool short = _hold.value * widget.seconds < 0.5;
+    _hold.reset();
+    if (short) widget.onShortPress();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Яаралтай тусламж, ${widget.seconds} секунд дарна',
+      child: Listener(
+        onPointerDown: (_) => _hold.forward(from: 0),
+        onPointerUp: (_) => _release(),
+        onPointerCancel: (_) => _hold.reset(),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            AnimatedBuilder(
+              animation: _hold,
+              builder: (BuildContext context, _) {
+                final int left = (widget.seconds * (1 - _hold.value)).ceil();
+                return Container(
+                  width: 62,
+                  height: 62,
+                  padding: const EdgeInsets.all(5),
+                  decoration: const BoxDecoration(color: AppColors.sosSurface, shape: BoxShape.circle),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      Container(
+                        alignment: Alignment.center,
+                        decoration: const BoxDecoration(color: AppColors.sos, shape: BoxShape.circle),
+                        child: _hold.isAnimating
+                            ? Text('$left',
+                                style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900))
+                            : const Icon(Icons.gpp_maybe_outlined, color: Colors.white, size: 26),
+                      ),
+                      if (_hold.isAnimating)
+                        CircularProgressIndicator(value: _hold.value, color: AppColors.sosText, strokeWidth: 4),
+                    ],
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 3),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 6),
+              child: FittedBox(
+                child: Text('Яаралтай тусламж',
+                    style: TextStyle(color: AppColors.sosText, fontSize: 10, fontWeight: FontWeight.w800)),
+              ),
+            ),
+            Text('${widget.seconds} секунд дар',
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.w600)),
+          ],
+        ),
+      ),
+    );
+  }
+}

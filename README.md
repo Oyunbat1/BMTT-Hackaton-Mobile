@@ -1,4 +1,4 @@
-# SOS mobile (Flutter + GetX, LaS-Vegas)
+# HearMe mobile (Flutter + GetX, LaS-Vegas)
 
 One app for every role: students land on the SOS home; school / BEG / Ministry staff land on the inbox.
 Flutter web is the staff dashboard for the demo.
@@ -23,8 +23,8 @@ lib/
     routes/                 Routes (+ homeFor(user)), AppPages
     service/                ApiClient (Dio, Bearer token, ApiException), AuthService (login, saved session, 401 → login)
     model/                  AppUser, Report (+ Mongolian labels)
-    theme/app_theme.dart    placeholder colors until the UI export arrives
-    widget/                 EmergencyCallBar, ReportCard, StatusChip
+    theme/app_theme.dart    colors from the HearMe prototype (Google AI Studio)
+    widget/                 HearMe art (logo, mascots, waves), header, action card, nav bar, emergency button
   pages/<feature>/          LaS-Vegas module
     logic/   GetxController: calls services, updates state
     state/   Rx fields only
@@ -32,5 +32,12 @@ lib/
     suite/   Binding + <Feature>Pages (navigation helpers)
 ```
 
-Features so far: `splash`, `auth` (login), `student_home`, `staff_inbox`.
-Next: `sos_create`, `report_detail` (+ chat), `staff_report_detail`, `dashboard`.
+Features so far: `splash`, `auth`, `student_home` (tabs), `staff_home` (school), `settings`, `management`.
+BEG and Ministry share `management`; the server decides which reports each receives. Its numbers are computed from
+`GET /reports` (max 200) until a `/stats` endpoint exists. Groups under 3 are hidden in the recurring-issues summary.
+Not built yet: help request, complaint, my requests, report detail, notifications, dark mode.
+
+**Emergency button:** sending an alert is NOT connected. After the 5-second hold the app says nothing was sent and
+offers 108 / 102. Keep that message until a real alert exists.
+
+Demo login buttons use the seeded accounts; build with `--dart-define=DEMO_LOGIN=false` to hide them.

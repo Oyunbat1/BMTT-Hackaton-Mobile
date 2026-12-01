@@ -12,7 +12,11 @@ void main() {
     expect(Routes.homeFor(student), Routes.studentHome);
 
     final AppUser beg = AppUser.fromJson(<String, dynamic>{'id': 2, 'role': 'beg', 'name': 'Сараа', 'begId': 1});
-    expect(Routes.homeFor(beg), Routes.staffInbox);
+    expect(Routes.homeFor(beg), Routes.management);
+
+    AppUser staff(String role) => AppUser.fromJson(<String, dynamic>{'id': 3, 'role': role, 'name': 'x'});
+    expect(Routes.homeFor(staff('ministry')), Routes.management);
+    expect(Routes.homeFor(staff('school')), Routes.staffHome);
   });
 
   test('Report parses API JSON, anonymous student is null', () {

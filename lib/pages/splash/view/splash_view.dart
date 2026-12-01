@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../app/theme/app_theme.dart';
+
+import '../../../app/widget/hearme_art.dart';
 
 class SplashView extends StatelessWidget {
   const SplashView({super.key});
@@ -11,9 +12,9 @@ class SplashView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(Icons.shield_outlined, size: 72, color: AppColors.sos),
+            BrandLogo(size: 84),
             SizedBox(height: 16),
-            Text('SOS', style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800)),
+            Text('HearMe', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800)),
             SizedBox(height: 24),
             CircularProgressIndicator(),
           ],

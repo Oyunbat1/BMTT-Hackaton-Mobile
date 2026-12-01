@@ -1,9 +1,6 @@
 import 'package:get/get.dart';
 
-import '../../../app/model/report_model.dart';
-
 class StudentHomeState {
-  final RxList<Report> reports = <Report>[].obs;
-  final RxBool isLoading = false.obs;
-  final RxnString error = RxnString();
+  /// 0 Нүүр · 1 Миний хүсэлт · 2 Боломж · 3 Тохиргоо
+  final RxInt tab = 0.obs;
 }

@@ -1,0 +1,18 @@
+import 'package:flutter/widgets.dart';
+import 'package:get/get.dart';
+
+import '../model/user_model.dart';
+import '../service/auth_service.dart';
+import 'app_routes.dart';
+
+/// Web can open a URL like #/staff directly: send signed-out users to login,
+/// and signed-in users to the home that matches their role.
+class AuthMiddleware extends GetMiddleware {
+  @override
+  RouteSettings? redirect(String? route) {
+    final AppUser? user = Get.find<AuthService>().user.value;
+    if (user == null) return const RouteSettings(name: Routes.login);
+    final String home = Routes.homeFor(user);
+    return route == home ? null : RouteSettings(name: home);
+  }
+}
