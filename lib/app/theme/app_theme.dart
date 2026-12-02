@@ -38,11 +38,11 @@ abstract class AppTheme {
   static ThemeData get light {
     final ThemeData base = ThemeData(
       useMaterial3: true,
+      fontFamily: 'NotoSans',
       colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary, primary: AppColors.primary),
       scaffoldBackgroundColor: AppColors.background,
     );
-    // System font: the prototype uses Noto Sans, but the system one renders Cyrillic and every
-    // weight correctly with nothing to download.
+    // Noto Sans is bundled in assets/fonts (variable font, all Mongolian Cyrillic letters).
     return base.copyWith(
       textTheme: base.textTheme.apply(bodyColor: AppColors.text, displayColor: AppColors.text),
       filledButtonTheme: FilledButtonThemeData(

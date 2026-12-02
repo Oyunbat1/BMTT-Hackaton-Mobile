@@ -62,6 +62,13 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Noto Sans (SIL OFL, see assets/fonts/OFL.txt): one variable file with every weight, and it
+  # includes all Mongolian Cyrillic letters (Ө ө Ү ү). Bundled so it works offline.
+  fonts:
+    - family: NotoSans
+      fonts:
+        - asset: assets/fonts/NotoSans-Variable.ttf
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
