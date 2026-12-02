@@ -30,6 +30,14 @@ class SosApp extends StatelessWidget {
       theme: AppTheme.light,
       initialRoute: AppPages.initial,
       getPages: AppPages.routes,
+      // Tap anywhere that is not a field or button to close the keyboard. It wraps the whole
+      // Navigator, so every screen and dialog gets it. A tap on a field or button is handled by
+      // that widget first, so typing and the send button keep the keyboard open.
+      builder: (BuildContext context, Widget? child) => GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+        child: child,
+      ),
     );
   }
 }
