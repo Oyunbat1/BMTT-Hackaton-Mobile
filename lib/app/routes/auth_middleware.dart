@@ -26,3 +26,13 @@ class StudentOnlyMiddleware extends GetMiddleware {
     return user.isStudent ? null : RouteSettings(name: Routes.homeFor(user));
   }
 }
+
+/// Pages for school, BEG and Ministry staff: signed-out users go to login, students to their home.
+class StaffOnlyMiddleware extends GetMiddleware {
+  @override
+  RouteSettings? redirect(String? route) {
+    final AppUser? user = Get.find<AuthService>().user.value;
+    if (user == null) return const RouteSettings(name: Routes.login);
+    return user.isStudent ? RouteSettings(name: Routes.homeFor(user)) : null;
+  }
+}

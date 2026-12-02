@@ -59,4 +59,19 @@ class ReportService extends GetxService {
   Future<void> close(int id) async {
     await _api.patch('/reports/$id/status', <String, dynamic>{'status': 'CLOSED'});
   }
+
+  /// Staff at the report's current level: IN_PROGRESS / RESOLVED / REJECTED (REJECTED needs a note).
+  Future<void> setStatus(int id, String status, {String? note}) async {
+    await _api.patch('/reports/$id/status', <String, dynamic>{
+      'status': status,
+      if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+    });
+  }
+
+  /// Moves the report one level up (School, then BEG, then Ministry). The old level can then only read it.
+  Future<void> escalate(int id, {String? note}) async {
+    await _api.post('/reports/$id/escalate', <String, dynamic>{
+      if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+    });
+  }
 }

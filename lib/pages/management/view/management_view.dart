@@ -38,9 +38,11 @@ class ManagementView extends GetView<ManagementLogic> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   const Text('Удирдлагын хяналт', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-                  Text('${user?.role.label ?? ''} · ${user?.name ?? ''}',
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+                  Text(
+                    '${user?.role.label ?? ''} · ${user?.name ?? ''}',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5),
+                  ),
                 ],
               ),
             ),
@@ -54,10 +56,7 @@ class ManagementView extends GetView<ManagementLogic> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 960),
-          child: RefreshIndicator(
-            onRefresh: controller.load,
-            child: Obx(_content),
-          ),
+          child: RefreshIndicator(onRefresh: controller.load, child: Obx(_content)),
         ),
       ),
     );
@@ -89,16 +88,20 @@ class ManagementView extends GetView<ManagementLogic> {
       children: <Widget>[
         const Text('Хяналтын самбар', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
         const SizedBox(height: 4),
-        const Text('Танай түвшинд харагдах мэдэгдлүүдийн нэгдсэн хяналт',
-            style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+        const Text(
+          'Танай түвшинд харагдах мэдэгдлүүдийн нэгдсэн хяналт',
+          style: TextStyle(color: AppColors.textMuted, fontSize: 13),
+        ),
         if (error != null) ...<Widget>[
           const SizedBox(height: 10),
           Text('Шинэчилж чадсангүй: $error', style: const TextStyle(color: AppColors.sosText, fontSize: 13)),
         ],
         if (total >= ReportService.listLimit) ...<Widget>[
           const SizedBox(height: 10),
-          const Text('Анхаар: зөвхөн сүүлийн ${ReportService.listLimit} мэдэгдлийг тооцсон.',
-              style: TextStyle(color: AppColors.sosText, fontSize: 13)),
+          const Text(
+            'Анхаар: зөвхөн сүүлийн ${ReportService.listLimit} мэдэгдлийг тооцсон.',
+            style: TextStyle(color: AppColors.sosText, fontSize: 13),
+          ),
         ],
         const SizedBox(height: 14),
         LayoutBuilder(
@@ -110,9 +113,10 @@ class ManagementView extends GetView<ManagementLogic> {
               StatCard(label: 'Шинэ', value: controller.count(StatusGroup.fresh), color: AppColors.primary),
               StatCard(label: 'Хянаж буй', value: controller.count(StatusGroup.reviewing), color: AppColors.text),
               StatCard(
-                  label: 'Шийдвэрлэсэн',
-                  value: controller.count(StatusGroup.done),
-                  color: const Color(0xFF146C43)),
+                label: 'Шийдвэрлэсэн',
+                value: controller.count(StatusGroup.done),
+                color: const Color(0xFF146C43),
+              ),
             ];
             return Wrap(
               spacing: 10,
@@ -127,17 +131,21 @@ class ManagementView extends GetView<ManagementLogic> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               const Text('Давтагдаж буй асуудал', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-              Text('Нийт $total мэдэгдлийн нэгтгэл (хувийн мэдээлэлгүй)',
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+              Text(
+                'Нийт $total мэдэгдлийн нэгтгэл (хувийн мэдээлэлгүй)',
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+              ),
               const SizedBox(height: 10),
               Wrap(
                 spacing: 8,
                 children: Breakdown.values
-                    .map((Breakdown b) => ChoiceChip(
-                          label: Text(b.label),
-                          selected: controller.state.breakdown.value == b,
-                          onSelected: (_) => controller.setBreakdown(b),
-                        ))
+                    .map(
+                      (Breakdown b) => ChoiceChip(
+                        label: Text(b.label),
+                        selected: controller.state.breakdown.value == b,
+                        onSelected: (_) => controller.setBreakdown(b),
+                      ),
+                    )
                     .toList(),
               ),
               RecurringList(data: controller.recurring, total: total),
@@ -149,11 +157,13 @@ class ManagementView extends GetView<ManagementLogic> {
           spacing: 8,
           runSpacing: 4,
           children: StatusGroup.values
-              .map((StatusGroup g) => ChoiceChip(
-                    label: Text(g.label),
-                    selected: controller.state.filter.value == g,
-                    onSelected: (_) => controller.setFilter(g),
-                  ))
+              .map(
+                (StatusGroup g) => ChoiceChip(
+                  label: Text(g.label),
+                  selected: controller.state.filter.value == g,
+                  onSelected: (_) => controller.setFilter(g),
+                ),
+              )
               .toList(),
         ),
         const SizedBox(height: 12),
@@ -162,7 +172,14 @@ class ManagementView extends GetView<ManagementLogic> {
             padding: EdgeInsets.all(24),
             child: Text('Мэдэгдэл алга', textAlign: TextAlign.center),
           ),
-        for (final Report r in shown) ReportTile(report: r, onTap: () => ManagementPages.openReport(r)),
+        for (final Report r in shown)
+          ReportTile(
+            report: r,
+            onTap: () async {
+              await ManagementPages.openReport(r);
+              controller.load();
+            },
+          ),
       ],
     );
   }

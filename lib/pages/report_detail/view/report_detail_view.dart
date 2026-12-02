@@ -94,15 +94,22 @@ class ReportDetailView extends GetView<ReportDetailLogic> {
                   child: Text(report.description ?? '', style: const TextStyle(fontSize: 14, height: 1.45)),
                 ),
                 const SizedBox(height: 14),
-                _timeline(),
+                TimelinePanel(events: controller.state.timeline.toList()),
                 if (report.status == 'RESOLVED') ...<Widget>[const SizedBox(height: 14), _solvedCard()],
                 const SizedBox(height: 14),
-                _conversation(),
+                ConversationPanel(messages: controller.state.messages.toList()),
               ],
             ),
           ),
         ),
-        if (controller.canWrite) _composer(),
+        if (controller.canWrite)
+          MessageComposer(
+            draft: controller.draft,
+            onSend: controller.send,
+            isSending: controller.state.isSending,
+            error: controller.state.sendError,
+            maxLength: ReportDetailLogic.maxMessage,
+          ),
       ],
     );
   }
@@ -137,18 +144,6 @@ class ReportDetailView extends GetView<ReportDetailLogic> {
           InfoLine('Илгээсэн', _date.format(report.createdAt)),
           InfoLine('Хүлээн авсан түвшин', Report.levelLabels[report.entryLevel] ?? report.entryLevel),
           InfoLine('Нэр', report.isAnonymous ? 'Нууцалсан' : 'Нэртэй'),
-        ],
-      ),
-    );
-  }
-
-  Widget _timeline() {
-    final List<ReportEvent> events = controller.state.timeline.toList();
-    return DetailPanel(
-      title: 'Явц',
-      child: Column(
-        children: <Widget>[
-          for (int i = 0; i < events.length; i++) TimelineStep(event: events[i], isLast: i == events.length - 1),
         ],
       ),
     );
@@ -191,92 +186,4 @@ class ReportDetailView extends GetView<ReportDetailLogic> {
     );
     if (yes == true) await controller.confirmSolved();
   }
-
-  Widget _conversation() {
-    final List<ReportMessage> messages = controller.state.messages.toList();
-    return DetailPanel(
-      title: 'Харилцан яриа',
-      child: messages.isEmpty
-          ? const Text('Одоогоор мессеж алга.', style: TextStyle(color: AppColors.textMuted, fontSize: 13))
-          : Column(children: <Widget>[for (final ReportMessage m in messages) MessageBubble(message: m)]),
-    );
-  }
-
-  Widget _composer() {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.border)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Obx(() {
-                final String? error = controller.state.sendError.value;
-                if (error == null) return const SizedBox.shrink();
-                return Semantics(
-                  liveRegion: true,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Text(error, style: const TextStyle(color: AppColors.sosText, fontSize: 13)),
-                  ),
-                );
-              }),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: <Widget>[
-                  Expanded(
-                    child: Semantics(
-                      textField: true,
-                      label: 'Мессеж бичих',
-                      child: TextField(
-                        controller: controller.draft,
-                        minLines: 1,
-                        maxLines: 4,
-                        maxLength: ReportDetailLogic.maxMessage,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: InputDecoration(
-                          hintText: 'Мессеж бичих...',
-                          hintStyle: const TextStyle(color: AppColors.hint, fontSize: 14),
-                          counterText: '',
-                          filled: true,
-                          fillColor: AppColors.background,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                          enabledBorder: _border(AppColors.border),
-                          focusedBorder: _border(AppColors.primaryLight),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Obx(
-                    () => IconButton.filled(
-                      tooltip: 'Илгээх',
-                      onPressed: controller.state.isSending.value ? null : controller.send,
-                      icon: controller.state.isSending.value
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                            )
-                          : const Icon(Icons.send_rounded, size: 20),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  OutlineInputBorder _border(Color color) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(22),
-    borderSide: BorderSide(color: color),
-  );
 }

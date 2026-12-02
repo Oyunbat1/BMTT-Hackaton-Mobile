@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app/model/report_model.dart';
@@ -173,6 +174,139 @@ class MessageBubble extends StatelessWidget {
               Text(
                 _time.format(message.createdAt),
                 style: TextStyle(color: mine ? Colors.white70 : AppColors.hint, fontSize: 11),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Явц": the report's history as a vertical timeline.
+class TimelinePanel extends StatelessWidget {
+  const TimelinePanel({super.key, required this.events});
+
+  final List<ReportEvent> events;
+
+  @override
+  Widget build(BuildContext context) {
+    return DetailPanel(
+      title: 'Явц',
+      child: Column(
+        children: <Widget>[
+          for (int i = 0; i < events.length; i++) TimelineStep(event: events[i], isLast: i == events.length - 1),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Харилцан яриа": the message thread. Shared by the student and staff screens.
+class ConversationPanel extends StatelessWidget {
+  const ConversationPanel({super.key, required this.messages});
+
+  final List<ReportMessage> messages;
+
+  @override
+  Widget build(BuildContext context) {
+    return DetailPanel(
+      title: 'Харилцан яриа',
+      child: messages.isEmpty
+          ? const Text('Одоогоор мессеж алга.', style: TextStyle(color: AppColors.textMuted, fontSize: 13))
+          : Column(children: <Widget>[for (final ReportMessage m in messages) MessageBubble(message: m)]),
+    );
+  }
+}
+
+/// Text box + send button pinned under the thread (it rides above the keyboard).
+class MessageComposer extends StatelessWidget {
+  const MessageComposer({
+    super.key,
+    required this.draft,
+    required this.onSend,
+    required this.isSending,
+    required this.error,
+    required this.maxLength,
+  });
+
+  final TextEditingController draft;
+  final VoidCallback onSend;
+  final RxBool isSending;
+  final RxnString error;
+  final int maxLength;
+
+  OutlineInputBorder _border(Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(22),
+    borderSide: BorderSide(color: color),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: AppColors.border)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Obx(() {
+                final String? message = error.value;
+                if (message == null) return const SizedBox.shrink();
+                return Semantics(
+                  liveRegion: true,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(message, style: const TextStyle(color: AppColors.sosText, fontSize: 13)),
+                  ),
+                );
+              }),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: <Widget>[
+                  Expanded(
+                    child: Semantics(
+                      textField: true,
+                      label: 'Мессеж бичих',
+                      child: TextField(
+                        controller: draft,
+                        minLines: 1,
+                        maxLines: 4,
+                        maxLength: maxLength,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration: InputDecoration(
+                          hintText: 'Мессеж бичих...',
+                          hintStyle: const TextStyle(color: AppColors.hint, fontSize: 14),
+                          counterText: '',
+                          filled: true,
+                          fillColor: AppColors.background,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                          enabledBorder: _border(AppColors.border),
+                          focusedBorder: _border(AppColors.primaryLight),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Obx(
+                    () => IconButton.filled(
+                      tooltip: 'Илгээх',
+                      onPressed: isSending.value ? null : onSend,
+                      icon: isSending.value
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            )
+                          : const Icon(Icons.send_rounded, size: 20),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

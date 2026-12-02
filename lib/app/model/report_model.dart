@@ -69,6 +69,13 @@ class Report {
   /// What the student reads: a brand-new report is "sent", not "new".
   String get studentStatusLabel => status == 'NEW' ? 'Илгээгдсэн' : statusLabel;
 
+  /// "high" is sent when the student ticks "Гэмт хэргийн шинжтэй байж болзошгүй".
+  String get severityLabel => switch (severity) {
+    'high' => 'Өндөр',
+    'low' => 'Бага',
+    _ => 'Дунд',
+  };
+
   static DateTime? _date(dynamic v) => v is String ? DateTime.tryParse(v)?.toLocal() : null;
 
   static const Map<String, String> statusLabels = <String, String>{
@@ -158,13 +165,16 @@ class ReportMessage {
   final String body;
   final DateTime createdAt;
 
-  String get senderLabel => switch (senderRole) {
-    'student' => 'Та',
-    'school' => 'Сургууль',
-    'beg' => 'Боловсролын газар',
-    'ministry' => 'Яам',
-    _ => senderRole,
-  };
+  /// "Та" for your own messages, otherwise who wrote it (a role, never a name).
+  String get senderLabel => isMine
+      ? 'Та'
+      : switch (senderRole) {
+          'student' => 'Сурагч',
+          'school' => 'Сургууль',
+          'beg' => 'Боловсролын газар',
+          'ministry' => 'Яам',
+          _ => senderRole,
+        };
 }
 
 class ReportDetail {

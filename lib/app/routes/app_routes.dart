@@ -11,6 +11,11 @@ abstract class Routes {
   static const String reportPattern = '/student/report/:id';
   static String report(int id) => '/student/report/$id';
   static const String staffHome = '/staff';
+  static const String staffInbox = '/staff/inbox';
+
+  /// One report for school, BEG and Ministry staff. Pattern for GetPage; navigate with [staffReport].
+  static const String staffReportPattern = '/staff/report/:id';
+  static String staffReport(int id) => '/staff/report/$id';
   static const String management = '/management';
 
   /// BEG and Ministry share the management dashboard; the server scopes what each one receives.

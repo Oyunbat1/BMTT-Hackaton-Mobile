@@ -9,6 +9,10 @@ import '../../pages/report_detail/view/report_detail_view.dart';
 import '../../pages/report_form/suite/report_form_binding.dart';
 import '../../pages/report_form/view/report_form_view.dart';
 import '../../pages/splash/suite/splash_binding.dart';
+import '../../pages/staff_inbox/suite/staff_inbox_binding.dart';
+import '../../pages/staff_inbox/view/staff_inbox_view.dart';
+import '../../pages/staff_report/suite/staff_report_binding.dart';
+import '../../pages/staff_report/view/staff_report_view.dart';
 import '../../pages/splash/view/splash_view.dart';
 import '../../pages/staff_home/suite/staff_home_binding.dart';
 import '../../pages/staff_home/view/staff_home_view.dart';
@@ -40,6 +44,18 @@ abstract class AppPages {
       page: () => const ReportDetailView(),
       binding: ReportDetailBinding(),
       middlewares: <GetMiddleware>[StudentOnlyMiddleware()],
+    ),
+    GetPage<dynamic>(
+      name: Routes.staffInbox,
+      page: () => const StaffInboxView(),
+      binding: StaffInboxBinding(),
+      middlewares: <GetMiddleware>[StaffOnlyMiddleware()],
+    ),
+    GetPage<dynamic>(
+      name: Routes.staffReportPattern,
+      page: () => const StaffReportView(),
+      binding: StaffReportBinding(),
+      middlewares: <GetMiddleware>[StaffOnlyMiddleware()],
     ),
     GetPage<dynamic>(
       name: Routes.staffHome,
