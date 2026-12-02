@@ -66,6 +66,9 @@ class Report {
   String get levelLabel => levelLabels[currentLevel] ?? currentLevel;
   String get categoryLabel => categoryLabels[category] ?? category;
 
+  /// What the student reads: a brand-new report is "sent", not "new".
+  String get studentStatusLabel => status == 'NEW' ? 'Илгээгдсэн' : statusLabel;
+
   static DateTime? _date(dynamic v) => v is String ? DateTime.tryParse(v)?.toLocal() : null;
 
   static const Map<String, String> statusLabels = <String, String>{
@@ -91,4 +94,82 @@ class Report {
     'social': 'Гадуурхалт',
     'other': 'Бусад',
   };
+}
+
+/// What `POST /reports` returns: the new id and the code the student keeps.
+class CreatedReport {
+  const CreatedReport({required this.id, required this.refCode});
+
+  final int id;
+  final String refCode;
+}
+
+DateTime? parseApiDate(dynamic v) => v is String ? DateTime.tryParse(v)?.toLocal() : null;
+
+/// One step of a report's history (GET /reports/:id → timeline).
+class ReportEvent {
+  const ReportEvent({required this.action, required this.at, this.from, this.to, this.note});
+
+  factory ReportEvent.fromJson(Map<String, dynamic> json) => ReportEvent(
+    action: json['action'] as String,
+    from: json['from'] as String?,
+    to: json['to'] as String?,
+    note: json['note'] as String?,
+    at: parseApiDate(json['at']) ?? DateTime.now(),
+  );
+
+  final String action;
+  final String? from;
+  final String? to;
+  final String? note;
+  final DateTime at;
+
+  String get title => switch (action) {
+    'CREATED' => 'Хүсэлт илгээгдлээ',
+    'SEEN' => 'Хүлээн авч үзлээ',
+    'STATUS' => 'Төлөв: ${Report.statusLabels[to] ?? to}',
+    'ESCALATED' => 'Дээд түвшинд шилжлээ: ${Report.levelLabels[to] ?? to}',
+    _ => action,
+  };
+}
+
+/// A message between the student and the level handling the report.
+/// The API sends the sender's role, never a name, so anonymous students stay anonymous.
+class ReportMessage {
+  const ReportMessage({
+    required this.id,
+    required this.senderRole,
+    required this.isMine,
+    required this.body,
+    required this.createdAt,
+  });
+
+  factory ReportMessage.fromJson(Map<String, dynamic> json) => ReportMessage(
+    id: json['id'] as int,
+    senderRole: json['senderRole'] as String,
+    isMine: json['isMine'] as bool? ?? false,
+    body: json['body'] as String,
+    createdAt: parseApiDate(json['createdAt']) ?? DateTime.now(),
+  );
+
+  final int id;
+  final String senderRole;
+  final bool isMine;
+  final String body;
+  final DateTime createdAt;
+
+  String get senderLabel => switch (senderRole) {
+    'student' => 'Та',
+    'school' => 'Сургууль',
+    'beg' => 'Боловсролын газар',
+    'ministry' => 'Яам',
+    _ => senderRole,
+  };
+}
+
+class ReportDetail {
+  const ReportDetail({required this.report, required this.timeline});
+
+  final Report report;
+  final List<ReportEvent> timeline;
 }

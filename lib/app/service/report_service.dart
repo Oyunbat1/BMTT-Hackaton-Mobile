@@ -12,8 +12,51 @@ class ReportService extends GetxService {
 
   Future<List<Report>> list() async {
     final Map<String, dynamic> data = await _api.get('/reports');
-    return (data['reports'] as List<dynamic>)
-        .map((dynamic r) => Report.fromJson(r as Map<String, dynamic>))
+    return (data['reports'] as List<dynamic>).map((dynamic r) => Report.fromJson(r as Map<String, dynamic>)).toList();
+  }
+
+  /// Student sends a report. The server enforces the daily limit and who may see it
+  /// (see targetLevel in back-end/src/lib/reports.js).
+  Future<CreatedReport> create({
+    required String category,
+    required String severity,
+    required String description,
+    required String targetLevel,
+    required bool isAnonymous,
+  }) async {
+    final Map<String, dynamic> data = await _api.post('/reports', <String, dynamic>{
+      'category': category,
+      'severity': severity,
+      'description': description,
+      'targetLevel': targetLevel,
+      'isAnonymous': isAnonymous,
+    });
+    return CreatedReport(id: data['id'] as int, refCode: data['refCode'] as String);
+  }
+
+  Future<ReportDetail> detail(int id) async {
+    final Map<String, dynamic> data = await _api.get('/reports/$id');
+    return ReportDetail(
+      report: Report.fromJson(data['report'] as Map<String, dynamic>),
+      timeline: (data['timeline'] as List<dynamic>)
+          .map((dynamic e) => ReportEvent.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+
+  Future<List<ReportMessage>> messages(int id) async {
+    final Map<String, dynamic> data = await _api.get('/reports/$id/messages');
+    return (data['messages'] as List<dynamic>)
+        .map((dynamic m) => ReportMessage.fromJson(m as Map<String, dynamic>))
         .toList();
+  }
+
+  Future<void> sendMessage(int id, String body) async {
+    await _api.post('/reports/$id/messages', <String, dynamic>{'body': body});
+  }
+
+  /// "Yes, this is solved": the only status change a student may make, and only after RESOLVED.
+  Future<void> close(int id) async {
+    await _api.patch('/reports/$id/status', <String, dynamic>{'status': 'CLOSED'});
   }
 }

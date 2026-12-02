@@ -4,6 +4,10 @@ import '../../pages/management/suite/management_binding.dart';
 import '../../pages/management/view/management_view.dart';
 import '../../pages/auth/suite/auth_binding.dart';
 import '../../pages/auth/view/login_view.dart';
+import '../../pages/report_detail/suite/report_detail_binding.dart';
+import '../../pages/report_detail/view/report_detail_view.dart';
+import '../../pages/report_form/suite/report_form_binding.dart';
+import '../../pages/report_form/view/report_form_view.dart';
 import '../../pages/splash/suite/splash_binding.dart';
 import '../../pages/splash/view/splash_view.dart';
 import '../../pages/staff_home/suite/staff_home_binding.dart';
@@ -17,21 +21,25 @@ abstract class AppPages {
   static const String initial = Routes.splash;
 
   static final List<GetPage<dynamic>> routes = <GetPage<dynamic>>[
-    GetPage<dynamic>(
-      name: Routes.splash,
-      page: () => const SplashView(),
-      binding: SplashBinding(),
-    ),
-    GetPage<dynamic>(
-      name: Routes.login,
-      page: () => const LoginView(),
-      binding: AuthBinding(),
-    ),
+    GetPage<dynamic>(name: Routes.splash, page: () => const SplashView(), binding: SplashBinding()),
+    GetPage<dynamic>(name: Routes.login, page: () => const LoginView(), binding: AuthBinding()),
     GetPage<dynamic>(
       name: Routes.studentHome,
       page: () => const StudentHomeView(),
       binding: StudentHomeBinding(),
       middlewares: <GetMiddleware>[AuthMiddleware()],
+    ),
+    GetPage<dynamic>(
+      name: Routes.complaint,
+      page: () => const ReportFormView(),
+      binding: ReportFormBinding(),
+      middlewares: <GetMiddleware>[StudentOnlyMiddleware()],
+    ),
+    GetPage<dynamic>(
+      name: Routes.reportPattern,
+      page: () => const ReportDetailView(),
+      binding: ReportDetailBinding(),
+      middlewares: <GetMiddleware>[StudentOnlyMiddleware()],
     ),
     GetPage<dynamic>(
       name: Routes.staffHome,

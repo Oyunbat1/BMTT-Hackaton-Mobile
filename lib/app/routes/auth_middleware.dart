@@ -16,3 +16,13 @@ class AuthMiddleware extends GetMiddleware {
     return route == home ? null : RouteSettings(name: home);
   }
 }
+
+/// Pages only a student may open (the report form): signed-out users go to login, other roles home.
+class StudentOnlyMiddleware extends GetMiddleware {
+  @override
+  RouteSettings? redirect(String? route) {
+    final AppUser? user = Get.find<AuthService>().user.value;
+    if (user == null) return const RouteSettings(name: Routes.login);
+    return user.isStudent ? null : RouteSettings(name: Routes.homeFor(user));
+  }
+}

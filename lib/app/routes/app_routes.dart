@@ -5,13 +5,18 @@ abstract class Routes {
   static const String login = '/login';
 
   static const String studentHome = '/student';
+  static const String complaint = '/student/complaint';
+
+  /// Pattern for GetPage; navigate with [report].
+  static const String reportPattern = '/student/report/:id';
+  static String report(int id) => '/student/report/$id';
   static const String staffHome = '/staff';
   static const String management = '/management';
 
   /// BEG and Ministry share the management dashboard; the server scopes what each one receives.
   static String homeFor(AppUser user) => switch (user.role) {
-        UserRole.student => studentHome,
-        UserRole.school => staffHome,
-        UserRole.beg || UserRole.ministry => management,
-      };
+    UserRole.student => studentHome,
+    UserRole.school => staffHome,
+    UserRole.beg || UserRole.ministry => management,
+  };
 }

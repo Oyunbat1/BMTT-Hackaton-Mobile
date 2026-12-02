@@ -5,6 +5,7 @@ import '../../../app/widget/app_feedback.dart';
 import '../../../app/widget/emergency_button.dart';
 import '../../../app/widget/hearme_nav_bar.dart';
 import '../../../app/widget/page_title_bar.dart';
+import '../../my_reports/view/my_reports_view.dart';
 import '../../settings/view/settings_view.dart';
 import '../logic/student_home_logic.dart';
 import '../suite/student_home_pages.dart';
@@ -27,7 +28,7 @@ class StudentHomeView extends GetView<StudentHomeLogic> {
         Obx(
           () => switch (controller.state.tab.value) {
             0 => StudentHomeTab(name: controller.user?.name ?? ''),
-            1 => const PlaceholderTab(title: 'Миний хүсэлт', message: 'Энэ хэсэг удахгүй нэмэгдэнэ'),
+            1 => const MyReportsView(),
             2 => const PlaceholderTab(title: 'Боломж'),
             _ => const SettingsView(),
           },
