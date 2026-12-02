@@ -23,7 +23,9 @@ class HearMeNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<Widget> children = <Widget>[
       for (int i = 0; i < items.length; i++)
-        Expanded(child: _NavButton(item: items[i], selected: i == index, onTap: () => onSelect(i))),
+        Expanded(
+          child: _NavButton(item: items[i], selected: i == index, onTap: () => onSelect(i)),
+        ),
     ];
     if (center != null) children.insert(items.length ~/ 2, SizedBox(width: 104, child: center));
 
@@ -54,20 +56,30 @@ class _NavButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color color = selected ? AppColors.primary : AppColors.textMuted;
-    return InkWell(
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: item.label,
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(selected ? item.activeIcon : item.icon, color: color, size: 23),
-            const SizedBox(height: 3),
-            FittedBox(
-              child: Text(item.label, style: TextStyle(color: color, fontSize: 10.5, fontWeight: FontWeight.w700)),
-            ),
-          ],
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(selected ? item.activeIcon : item.icon, color: color, size: 23),
+              const SizedBox(height: 3),
+              FittedBox(
+                child: Text(
+                  item.label,
+                  style: TextStyle(color: color, fontSize: 10.5, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

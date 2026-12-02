@@ -24,29 +24,35 @@ class PillField extends StatelessWidget {
   final Widget? suffix;
   final VoidCallback? onSubmitted;
 
-  OutlineInputBorder _border(Color color) =>
-      OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide(color: color));
+  OutlineInputBorder _border(Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(22),
+    borderSide: BorderSide(color: color),
+  );
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      obscureText: obscure,
-      autocorrect: false,
-      textInputAction: action,
-      autofillHints: <String>[autofill],
-      onSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
-      style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500),
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: const TextStyle(color: AppColors.hint, fontSize: 14.5),
-        prefixIcon: Icon(icon, size: 19, color: AppColors.hint),
-        suffixIcon: suffix,
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(vertical: 16),
-        enabledBorder: _border(AppColors.border),
-        focusedBorder: _border(AppColors.primaryLight),
+    return Semantics(
+      label: hint,
+      textField: true,
+      child: TextField(
+        controller: controller,
+        obscureText: obscure,
+        autocorrect: false,
+        textInputAction: action,
+        autofillHints: <String>[autofill],
+        onSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
+        style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500),
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: const TextStyle(color: AppColors.hint, fontSize: 14.5),
+          prefixIcon: Icon(icon, size: 19, color: AppColors.hint),
+          suffixIcon: suffix,
+          filled: true,
+          fillColor: Colors.white,
+          contentPadding: const EdgeInsets.symmetric(vertical: 16),
+          enabledBorder: _border(AppColors.border),
+          focusedBorder: _border(AppColors.primaryLight),
+        ),
       ),
     );
   }
@@ -60,15 +66,19 @@ class RememberRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        Checkbox(value: value, onChanged: (_) => onTap()),
-        GestureDetector(
-          onTap: onTap,
-          child: const Text('Нэвтрэх нэр санах',
-              style: TextStyle(color: Color(0xFF475569), fontSize: 13.5, fontWeight: FontWeight.w500)),
-        ),
-      ],
+    return MergeSemantics(
+      child: Row(
+        children: <Widget>[
+          Checkbox(value: value, onChanged: (_) => onTap()),
+          GestureDetector(
+            onTap: onTap,
+            child: const Text(
+              'Нэвтрэх нэр санах',
+              style: TextStyle(color: Color(0xFF475569), fontSize: 13.5, fontWeight: FontWeight.w500),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -82,35 +92,44 @@ class GradientButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: AppColors.button,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: const <BoxShadow>[BoxShadow(color: Color(0x40315FC7), blurRadius: 14, offset: Offset(0, 6))],
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: busy ? null : onPressed,
+    return Semantics(
+      button: true,
+      enabled: !busy,
+      label: label,
+      onTap: busy ? null : onPressed,
+      excludeSemantics: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: AppColors.button,
           borderRadius: BorderRadius.circular(24),
-          child: SizedBox(
-            height: 50,
-            child: Center(
-              child: busy
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white),
-                    )
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Text(label,
-                            style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w700)),
-                        const SizedBox(width: 8),
-                        const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 18),
-                      ],
-                    ),
+          boxShadow: const <BoxShadow>[BoxShadow(color: Color(0x40315FC7), blurRadius: 14, offset: Offset(0, 6))],
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: busy ? null : onPressed,
+            borderRadius: BorderRadius.circular(24),
+            child: SizedBox(
+              height: 50,
+              child: Center(
+                child: busy
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white),
+                      )
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(
+                            label,
+                            style: const TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w700),
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 18),
+                        ],
+                      ),
+              ),
             ),
           ),
         ),
@@ -136,19 +155,32 @@ class DemoLoginCard extends StatelessWidget {
       ),
       child: Column(
         children: <Widget>[
-          const Text('Туршилтаар нэвтрэх',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w700)),
+          const Text(
+            'Туршилтаар нэвтрэх',
+            style: TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 10),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                _role(Icons.person_outline_rounded, 'Сурагч', const Color(0xFFF1F4FF), const Color(0xFF274EA8), 'student1'),
+                _role(
+                  Icons.person_outline_rounded,
+                  'Сурагч',
+                  const Color(0xFFF1F4FF),
+                  const Color(0xFF274EA8),
+                  'student1',
+                ),
                 const SizedBox(width: 8),
                 _role(Icons.school_outlined, 'Багш', const Color(0xFFEEFCF4), const Color(0xFF0C3B26), 'school1'),
                 const SizedBox(width: 8),
-                _role(Icons.verified_user_outlined, 'Удирдлагын хяналт', const Color(0xFFF2EFFF),
-                    const Color(0xFF281A59), 'ministry1'),
+                _role(
+                  Icons.verified_user_outlined,
+                  'Удирдлагын хяналт',
+                  const Color(0xFFF2EFFF),
+                  const Color(0xFF281A59),
+                  'ministry1',
+                ),
               ],
             ),
           ),
@@ -159,26 +191,34 @@ class DemoLoginCard extends StatelessWidget {
 
   Widget _role(IconData icon, String label, Color surface, Color color, String account) {
     return Expanded(
-      child: Material(
-        color: surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: color.withValues(alpha: 0.15)),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => onSelect(account),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Icon(icon, color: color, size: 18),
-                const SizedBox(height: 4),
-                Text(label,
+      child: Semantics(
+        button: true,
+        label: 'Туршилтаар нэвтрэх: $label',
+        onTap: () => onSelect(account),
+        excludeSemantics: true,
+        child: Material(
+          color: surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: color.withValues(alpha: 0.15)),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => onSelect(account),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Icon(icon, color: color, size: 18),
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w700, height: 1.2)),
-              ],
+                    style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w700, height: 1.2),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

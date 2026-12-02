@@ -16,13 +16,15 @@ class EmergencyButton extends StatefulWidget {
 
 class _EmergencyButtonState extends State<EmergencyButton> with SingleTickerProviderStateMixin {
   late final AnimationController _hold =
-      AnimationController(vsync: this, duration: Duration(seconds: widget.seconds))
-        ..addStatusListener((AnimationStatus status) {
-          if (status == AnimationStatus.completed) {
-            _hold.reset();
-            widget.onTriggered();
-          }
-        });
+      AnimationController(
+        vsync: this,
+        duration: Duration(seconds: widget.seconds),
+      )..addStatusListener((AnimationStatus status) {
+        if (status == AnimationStatus.completed) {
+          _hold.reset();
+          widget.onTriggered();
+        }
+      });
 
   @override
   void dispose() {
@@ -41,7 +43,10 @@ class _EmergencyButtonState extends State<EmergencyButton> with SingleTickerProv
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Яаралтай тусламж, ${widget.seconds} секунд дарна',
+      label: 'Яаралтай тусламж',
+      hint: 'Давхар товшвол яаралтай залгах дугаарууд харагдана. Дарж барих шаардлагагүй',
+      onTap: widget.onTriggered,
+      excludeSemantics: true,
       child: Listener(
         onPointerDown: (_) => _hold.forward(from: 0),
         onPointerUp: (_) => _release(),
@@ -65,8 +70,10 @@ class _EmergencyButtonState extends State<EmergencyButton> with SingleTickerProv
                         alignment: Alignment.center,
                         decoration: const BoxDecoration(color: AppColors.sos, shape: BoxShape.circle),
                         child: _hold.isAnimating
-                            ? Text('$left',
-                                style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900))
+                            ? Text(
+                                '$left',
+                                style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900),
+                              )
                             : const Icon(Icons.gpp_maybe_outlined, color: Colors.white, size: 26),
                       ),
                       if (_hold.isAnimating)
@@ -80,12 +87,16 @@ class _EmergencyButtonState extends State<EmergencyButton> with SingleTickerProv
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 6),
               child: FittedBox(
-                child: Text('Яаралтай тусламж',
-                    style: TextStyle(color: AppColors.sosText, fontSize: 10, fontWeight: FontWeight.w800)),
+                child: Text(
+                  'Яаралтай тусламж',
+                  style: TextStyle(color: AppColors.sosText, fontSize: 10, fontWeight: FontWeight.w800),
+                ),
               ),
             ),
-            Text('${widget.seconds} секунд дар',
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.w600)),
+            Text(
+              '${widget.seconds} секунд дар',
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.w600),
+            ),
           ],
         ),
       ),

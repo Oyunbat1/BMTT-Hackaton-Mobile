@@ -27,6 +27,7 @@ class BrandLogo extends StatelessWidget {
         '<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg"><path d="$_bubble96" fill="#FFFFFF"/>'
         '<circle cx="37.5" cy="43.5" r="5.3" fill="#0C1E4D"/><circle cx="58.5" cy="43.5" r="5.3" fill="#0C1E4D"/>'
         '<path d="M38.5 55.5C41.8 60.5 54.2 60.5 57.5 55.5" fill="none" stroke="#0C1E4D" stroke-width="4.4" stroke-linecap="round"/></svg>',
+        excludeFromSemantics: true,
       ),
     );
   }
@@ -42,13 +43,14 @@ class MascotFace extends StatelessWidget {
   final double size;
 
   String get _face => switch (mood) {
-        Mascot.happy => '<circle cx="28" cy="32" r="4" fill="#0C1E4D"/><circle cx="44" cy="32" r="4" fill="#0C1E4D"/>'
-            '<path d="M28.5 42C31.5 46.5 40.5 46.5 43.5 42" fill="none" stroke="#0C1E4D" stroke-width="3.2" stroke-linecap="round"/>',
-        Mascot.concerned =>
-          '<path d="M22.5 25.5C25.2 24.8 28 23.8 30.2 22.8M49.5 25.5C46.8 24.8 44 23.8 41.8 22.8" fill="none" stroke="#0C1E4D" stroke-width="2.3" stroke-linecap="round"/>'
-              '<circle cx="28" cy="33.5" r="4" fill="#0C1E4D"/><circle cx="44" cy="33.5" r="4" fill="#0C1E4D"/>'
-              '<path d="M30.5 45H41.5" fill="none" stroke="#0C1E4D" stroke-width="3.2" stroke-linecap="round"/>',
-      };
+    Mascot.happy =>
+      '<circle cx="28" cy="32" r="4" fill="#0C1E4D"/><circle cx="44" cy="32" r="4" fill="#0C1E4D"/>'
+          '<path d="M28.5 42C31.5 46.5 40.5 46.5 43.5 42" fill="none" stroke="#0C1E4D" stroke-width="3.2" stroke-linecap="round"/>',
+    Mascot.concerned =>
+      '<path d="M22.5 25.5C25.2 24.8 28 23.8 30.2 22.8M49.5 25.5C46.8 24.8 44 23.8 41.8 22.8" fill="none" stroke="#0C1E4D" stroke-width="2.3" stroke-linecap="round"/>'
+          '<circle cx="28" cy="33.5" r="4" fill="#0C1E4D"/><circle cx="44" cy="33.5" r="4" fill="#0C1E4D"/>'
+          '<path d="M30.5 45H41.5" fill="none" stroke="#0C1E4D" stroke-width="3.2" stroke-linecap="round"/>',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +60,7 @@ class MascotFace extends StatelessWidget {
       '<path d="$_bubble72" fill="#FFFFFF"/>$_face</svg>',
       width: size,
       height: size,
+      excludeFromSemantics: true,
     );
   }
 }
@@ -77,6 +80,7 @@ class LoginTopWave extends StatelessWidget {
       width: double.infinity,
       height: 112,
       fit: BoxFit.fill,
+      excludeFromSemantics: true,
     );
   }
 }
@@ -94,6 +98,7 @@ class LoginBottomBlob extends StatelessWidget {
       '<path d="M0 24C34 42 48 82 78 106C108 130 128 142 136 160H0V24Z" fill="url(#b)" opacity="0.35"/></svg>',
       width: 112,
       height: 128,
+      excludeFromSemantics: true,
     );
   }
 }
@@ -103,8 +108,11 @@ class HeaderWave extends StatelessWidget {
   const HeaderWave({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const SizedBox(width: double.infinity, height: 30, child: CustomPaint(painter: _HeaderWavePainter()));
+  Widget build(BuildContext context) => const SizedBox(
+    width: double.infinity,
+    height: 30,
+    child: CustomPaint(painter: _HeaderWavePainter()),
+  );
 }
 
 class _HeaderWavePainter extends CustomPainter {

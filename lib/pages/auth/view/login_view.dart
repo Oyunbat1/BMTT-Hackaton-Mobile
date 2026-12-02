@@ -59,8 +59,11 @@ class _LoginViewState extends State<LoginView> {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  const Text('Тавтай морилно уу!',
-                      textAlign: TextAlign.center, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+                  const Text(
+                    'Тавтай морилно уу!',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
+                  ),
                   const SizedBox(height: 22),
                   PillField(
                     controller: _loginCtrl,
@@ -81,6 +84,7 @@ class _LoginViewState extends State<LoginView> {
                       onSubmitted: _submit,
                       suffix: IconButton(
                         onPressed: controller.togglePassword,
+                        tooltip: controller.state.obscurePassword.value ? 'Нууц үг харуулах' : 'Нууц үг нуух',
                         color: AppColors.hint,
                         icon: Icon(
                           controller.state.obscurePassword.value
@@ -92,34 +96,32 @@ class _LoginViewState extends State<LoginView> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Obx(
-                    () => RememberRow(
-                      value: controller.state.rememberLogin.value,
-                      onTap: controller.toggleRemember,
-                    ),
-                  ),
+                  Obx(() => RememberRow(value: controller.state.rememberLogin.value, onTap: controller.toggleRemember)),
                   Obx(() {
                     final String? error = controller.state.error.value;
                     if (error == null) return const SizedBox(height: 12);
                     return Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Text(error,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: AppColors.sosText, fontWeight: FontWeight.w600)),
+                      child: Text(
+                        error,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: AppColors.sosText, fontWeight: FontWeight.w600),
+                      ),
                     );
                   }),
-                  Obx(() => GradientButton(
-                        label: 'Нэвтрэх',
-                        busy: controller.state.isLoading.value,
-                        onPressed: _submit,
-                      )),
+                  Obx(
+                    () => GradientButton(label: 'Нэвтрэх', busy: controller.state.isLoading.value, onPressed: _submit),
+                  ),
                   if (AppConfig.demoLogin) ...<Widget>[
                     const SizedBox(height: 18),
                     DemoLoginCard(onSelect: (String account) => _go(controller.demoLogin(account))),
                   ],
                   const SizedBox(height: 20),
-                  const Text('Яаралтай аюултай байвал шууд залга:',
-                      textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                  const Text(
+                    'Яаралтай аюултай байвал шууд залга:',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                  ),
                   const SizedBox(height: 8),
                   const EmergencyCallBar(),
                 ],

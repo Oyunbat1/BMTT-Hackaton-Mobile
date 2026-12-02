@@ -34,8 +34,10 @@ class HomeHeader extends StatelessWidget {
                     children: <Widget>[
                       const BrandLogo(size: 38, background: Color(0x33FFFFFF)),
                       const SizedBox(width: 10),
-                      const Text('HearMe',
-                          style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
+                      const Text(
+                        'HearMe',
+                        style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
+                      ),
                       const Spacer(),
                       NotificationButton(onPressed: onNotifications, onGradient: true),
                     ],
@@ -52,19 +54,31 @@ class HomeHeader extends StatelessWidget {
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.white38, width: 2),
                         ),
-                        child: Text(initial,
-                            style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+                        child: ExcludeSemantics(
+                          child: Text(
+                            initial,
+                            style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            const Text('Тавтай морилно уу',
-                                style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600)),
-                            Text(name,
-                                style: const TextStyle(
-                                    color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800, height: 1.25)),
+                            const Text(
+                              'Тавтай морилно уу',
+                              style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
+                            ),
+                            Text(
+                              name,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 21,
+                                fontWeight: FontWeight.w800,
+                                height: 1.25,
+                              ),
+                            ),
                             if (subtitle != null)
                               Text(subtitle!, style: const TextStyle(color: Colors.white, fontSize: 12.5)),
                           ],

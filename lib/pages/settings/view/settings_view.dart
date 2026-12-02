@@ -24,12 +24,20 @@ class SettingsView extends GetView<SettingsLogic> {
     final List<_Tile> tiles = <_Tile>[
       _Tile(Icons.person_outline_rounded, 'Миний бүртгэл', user?.name ?? '', () => AppFeedback.soon('Миний бүртгэл')),
       if (user?.isStudent ?? false)
-        _Tile(Icons.gpp_maybe_outlined, 'Яаралтай тусламжийн товч', '5 секунд',
-            () => AppFeedback.soon('Яаралтай тусламжийн товч'),
-            danger: true),
+        _Tile(
+          Icons.gpp_maybe_outlined,
+          'Яаралтай тусламжийн товч',
+          '5 секунд',
+          () => AppFeedback.soon('Яаралтай тусламжийн товч'),
+          danger: true,
+        ),
       _Tile(Icons.dark_mode_outlined, 'Бараан горим', 'Унтраалттай', () => AppFeedback.soon('Бараан горим')),
-      _Tile(Icons.shield_outlined, 'Нууцлал ба мэдээлэл', 'Аюулгүй байдлын тайлбар',
-          () => AppFeedback.soon('Нууцлал ба мэдээлэл')),
+      _Tile(
+        Icons.shield_outlined,
+        'Нууцлал ба мэдээлэл',
+        'Аюулгүй байдлын тайлбар',
+        () => AppFeedback.soon('Нууцлал ба мэдээлэл'),
+      ),
       _Tile(Icons.logout_rounded, 'Гарах', 'Системээс гарах', () => _confirmLogout(context)),
     ];
 
@@ -39,29 +47,34 @@ class SettingsView extends GetView<SettingsLogic> {
         children: <Widget>[
           const PageTitleBar(title: 'Тохиргоо'),
           const SizedBox(height: 14),
-          TextField(
-            onChanged: controller.search,
-            decoration: InputDecoration(
-              hintText: 'Тохиргоо хайх',
-              hintStyle: const TextStyle(color: AppColors.hint, fontSize: 14),
-              prefixIcon: const Icon(Icons.search_rounded, color: AppColors.hint),
-              filled: true,
-              fillColor: Colors.white,
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: AppColors.border),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: AppColors.primaryLight, width: 1.5),
+          Semantics(
+            textField: true,
+            label: 'Тохиргоо хайх',
+            child: TextField(
+              onChanged: controller.search,
+              decoration: InputDecoration(
+                hintText: 'Тохиргоо хайх',
+                hintStyle: const TextStyle(color: AppColors.hint, fontSize: 14),
+                prefixIcon: const Icon(Icons.search_rounded, color: AppColors.hint),
+                filled: true,
+                fillColor: Colors.white,
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: const BorderSide(color: AppColors.border),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: const BorderSide(color: AppColors.primaryLight, width: 1.5),
+                ),
               ),
             ),
           ),
           const SizedBox(height: 14),
           Obx(() {
             final String q = controller.state.query.value;
-            final List<_Tile> shown =
-                tiles.where((_Tile t) => '${t.title} ${t.subtitle}'.toLowerCase().contains(q)).toList();
+            final List<_Tile> shown = tiles
+                .where((_Tile t) => '${t.title} ${t.subtitle}'.toLowerCase().contains(q))
+                .toList();
             return LayoutBuilder(
               builder: (BuildContext context, BoxConstraints box) => Wrap(
                 spacing: 12,
@@ -87,36 +100,42 @@ class _Tile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: const BorderSide(color: AppColors.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 140),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: danger ? AppColors.sosSurface : const Color(0xFFE6EEFF),
-                    borderRadius: BorderRadius.circular(13),
+    return Semantics(
+      button: true,
+      label: '$title. $subtitle',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: const BorderSide(color: AppColors.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 140),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: danger ? AppColors.sosSurface : const Color(0xFFE6EEFF),
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: Icon(icon, color: danger ? AppColors.sos : AppColors.primary, size: 21),
                   ),
-                  child: Icon(icon, color: danger ? AppColors.sos : AppColors.primary, size: 21),
-                ),
-                const SizedBox(height: 22),
-                Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, height: 1.3)),
-                const SizedBox(height: 3),
-                Text(subtitle, style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
-              ],
+                  const SizedBox(height: 22),
+                  Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, height: 1.3)),
+                  const SizedBox(height: 3),
+                  Text(subtitle, style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+                ],
+              ),
             ),
           ),
         ),
