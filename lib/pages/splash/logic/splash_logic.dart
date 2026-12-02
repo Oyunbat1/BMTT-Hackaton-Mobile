@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 
 import '../../../app/service/api_client.dart';
 import '../../../app/service/auth_service.dart';
+import '../../../app/service/notification_service.dart';
 import '../state/splash_state.dart';
 import '../suite/splash_pages.dart';
 
@@ -25,6 +26,7 @@ class SplashLogic extends GetxController {
       // Offline / server down: keep the cached session, the home screen will show the error.
     }
     state.isChecking.value = false;
+    Get.find<NotificationService>().refresh();
     SplashPages.goHome(_auth.user.value!);
   }
 }

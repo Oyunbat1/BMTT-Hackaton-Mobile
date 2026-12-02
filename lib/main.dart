@@ -5,6 +5,7 @@ import 'package:get_storage/get_storage.dart';
 import 'app/routes/app_pages.dart';
 import 'app/service/api_client.dart';
 import 'app/service/auth_service.dart';
+import 'app/service/notification_service.dart';
 import 'app/service/report_service.dart';
 import 'app/theme/app_theme.dart';
 
@@ -15,6 +16,7 @@ Future<void> main() async {
   Get.put<ApiClient>(ApiClient(), permanent: true);
   Get.put<AuthService>(AuthService(), permanent: true);
   Get.put<ReportService>(ReportService(), permanent: true);
+  Get.put<NotificationService>(NotificationService(), permanent: true);
 
   runApp(const SosApp());
 }

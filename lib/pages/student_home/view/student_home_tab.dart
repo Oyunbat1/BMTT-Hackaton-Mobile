@@ -16,7 +16,7 @@ class StudentHomeTab extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.zero,
       children: <Widget>[
-        HomeHeader(name: name, onNotifications: StudentHomePages.openNotifications),
+        HomeHeader(name: name),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
           child: Column(

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../app/model/report_model.dart';
 import '../../../app/service/api_client.dart';
+import '../../../app/service/notification_service.dart';
 import '../../../app/service/report_service.dart';
 import '../state/staff_report_state.dart';
 
@@ -52,6 +53,7 @@ class StaffReportLogic extends GetxController {
       state.report.value = detail.report;
       state.timeline.assignAll(detail.timeline);
       state.messages.assignAll(messages);
+      Get.find<NotificationService>().markReportRead(id);
     } on ApiException catch (e) {
       state.error.value = e.message;
     } finally {

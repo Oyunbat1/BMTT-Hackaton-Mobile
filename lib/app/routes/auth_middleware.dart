@@ -36,3 +36,10 @@ class StaffOnlyMiddleware extends GetMiddleware {
     return user.isStudent ? RouteSettings(name: Routes.homeFor(user)) : null;
   }
 }
+
+/// Pages every signed-in user may open (notifications): signed-out users go to login.
+class SignedInMiddleware extends GetMiddleware {
+  @override
+  RouteSettings? redirect(String? route) =>
+      Get.find<AuthService>().user.value == null ? const RouteSettings(name: Routes.login) : null;
+}

@@ -12,7 +12,6 @@ class StudentHomePages {
   static void openComplaint() => Get.toNamed<void>(Routes.complaint);
   static void openNotSure() => AppFeedback.soon('Алийг сонгохоо мэдэхгүй байна');
   static void openGuide() => AppFeedback.soon('Аппын заавар');
-  static void openNotifications() => AppFeedback.soon('Мэдэгдэл');
 
   static void showHoldHint(int seconds) => Get.snackbar(
     'Яаралтай тусламж',

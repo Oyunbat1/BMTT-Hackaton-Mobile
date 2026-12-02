@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'app_feedback.dart';
 import 'notification_button.dart';
 
 class PageTitleBar extends StatelessWidget {
@@ -12,8 +11,10 @@ class PageTitleBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        Expanded(child: Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800))),
-        NotificationButton(onPressed: () => AppFeedback.soon('Мэдэгдэл')),
+        Expanded(
+          child: Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+        ),
+        const NotificationButton(),
       ],
     );
   }
@@ -34,7 +35,10 @@ class PlaceholderTab extends StatelessWidget {
         child: Column(
           children: <Widget>[
             PageTitleBar(title: title),
-            if (message != null) Expanded(child: Center(child: Text(message!, textAlign: TextAlign.center))),
+            if (message != null)
+              Expanded(
+                child: Center(child: Text(message!, textAlign: TextAlign.center)),
+              ),
           ],
         ),
       ),

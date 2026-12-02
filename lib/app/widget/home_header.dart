@@ -5,11 +5,10 @@ import 'notification_button.dart';
 
 /// Blue gradient header with logo, bell, avatar and greeting.
 class HomeHeader extends StatelessWidget {
-  const HomeHeader({super.key, required this.name, required this.onNotifications, this.subtitle});
+  const HomeHeader({super.key, required this.name, this.subtitle});
 
   final String name;
   final String? subtitle;
-  final VoidCallback onNotifications;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +38,7 @@ class HomeHeader extends StatelessWidget {
                         style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
                       ),
                       const Spacer(),
-                      NotificationButton(onPressed: onNotifications, onGradient: true),
+                      const NotificationButton(onGradient: true),
                     ],
                   ),
                   const SizedBox(height: 14),

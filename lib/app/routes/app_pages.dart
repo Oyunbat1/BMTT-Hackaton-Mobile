@@ -4,6 +4,8 @@ import '../../pages/management/suite/management_binding.dart';
 import '../../pages/management/view/management_view.dart';
 import '../../pages/auth/suite/auth_binding.dart';
 import '../../pages/auth/view/login_view.dart';
+import '../../pages/notifications/suite/notifications_binding.dart';
+import '../../pages/notifications/view/notifications_view.dart';
 import '../../pages/report_detail/suite/report_detail_binding.dart';
 import '../../pages/report_detail/view/report_detail_view.dart';
 import '../../pages/report_form/suite/report_form_binding.dart';
@@ -44,6 +46,12 @@ abstract class AppPages {
       page: () => const ReportDetailView(),
       binding: ReportDetailBinding(),
       middlewares: <GetMiddleware>[StudentOnlyMiddleware()],
+    ),
+    GetPage<dynamic>(
+      name: Routes.notifications,
+      page: () => const NotificationsView(),
+      binding: NotificationsBinding(),
+      middlewares: <GetMiddleware>[SignedInMiddleware()],
     ),
     GetPage<dynamic>(
       name: Routes.staffInbox,

@@ -7,6 +7,7 @@ import '../../../app/service/report_service.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widget/hearme_art.dart';
 import '../../../app/widget/logout_dialog.dart';
+import '../../../app/widget/notification_button.dart';
 import '../logic/management_logic.dart';
 import '../state/management_state.dart';
 import '../suite/management_pages.dart';
@@ -49,6 +50,7 @@ class ManagementView extends GetView<ManagementLogic> {
           ],
         ),
         actions: <Widget>[
+          const NotificationButton(plain: true),
           IconButton(onPressed: controller.load, tooltip: 'Шинэчлэх', icon: const Icon(Icons.refresh_rounded)),
           IconButton(onPressed: () => _logout(context), tooltip: 'Гарах', icon: const Icon(Icons.logout_rounded)),
         ],

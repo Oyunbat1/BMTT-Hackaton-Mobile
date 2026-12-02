@@ -12,6 +12,4 @@ class StaffHomePages {
 
   // TODO: needs a help-request type in the backend (BA decision).
   static void openHelpRequests() => AppFeedback.soon('Тусламжийн хүсэлтүүд');
-
-  static void openNotifications() => AppFeedback.soon('Мэдэгдэл');
 }
