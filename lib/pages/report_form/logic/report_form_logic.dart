@@ -18,6 +18,12 @@ class ReportFormLogic extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    // Text handed over by "Асуудлаа шууд бичих", so the child does not type it twice.
+    final Object? args = Get.arguments;
+    if (args is Map && args['description'] is String) {
+      description.text = args['description'] as String;
+      state.descriptionLength.value = description.text.trim().length;
+    }
     description.addListener(() {
       state.descriptionLength.value = description.text.trim().length;
       state.error.value = null;

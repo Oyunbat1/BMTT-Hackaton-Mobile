@@ -4,12 +4,16 @@ import '../../pages/management/suite/management_binding.dart';
 import '../../pages/management/view/management_view.dart';
 import '../../pages/auth/suite/auth_binding.dart';
 import '../../pages/auth/view/login_view.dart';
+import '../../pages/mood_check/suite/mood_check_binding.dart';
+import '../../pages/mood_check/view/mood_check_view.dart';
 import '../../pages/notifications/suite/notifications_binding.dart';
 import '../../pages/notifications/view/notifications_view.dart';
 import '../../pages/report_detail/suite/report_detail_binding.dart';
 import '../../pages/report_detail/view/report_detail_view.dart';
 import '../../pages/report_form/suite/report_form_binding.dart';
 import '../../pages/report_form/view/report_form_view.dart';
+import '../../pages/support_guide/suite/support_guide_binding.dart';
+import '../../pages/support_guide/view/support_guide_view.dart';
 import '../../pages/splash/suite/splash_binding.dart';
 import '../../pages/staff_inbox/suite/staff_inbox_binding.dart';
 import '../../pages/staff_inbox/view/staff_inbox_view.dart';
@@ -46,6 +50,18 @@ abstract class AppPages {
       page: () => const ReportDetailView(),
       binding: ReportDetailBinding(),
       middlewares: <GetMiddleware>[StudentOnlyMiddleware()],
+    ),
+    GetPage<dynamic>(
+      name: Routes.supportGuide,
+      page: () => const SupportGuideView(),
+      binding: SupportGuideBinding(),
+      middlewares: <GetMiddleware>[StudentOnlyMiddleware()],
+    ),
+    GetPage<dynamic>(
+      name: Routes.moodCheck,
+      page: () => const MoodCheckView(),
+      binding: MoodCheckBinding(),
+      middlewares: <GetMiddleware>[SignedInMiddleware()],
     ),
     GetPage<dynamic>(
       name: Routes.notifications,

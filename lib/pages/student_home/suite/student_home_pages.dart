@@ -10,9 +10,10 @@ class StudentHomePages {
   /// "Тусламж, гомдол": one form for asking for help or reporting a problem.
   static void openHelpOrComplaint() => Get.toNamed<void>(Routes.complaint);
 
+  static void openSupportGuide() => Get.toNamed<void>(Routes.supportGuide);
+  static void openMoodCheck() => Get.toNamed<void>(Routes.moodCheck);
+
   // TODO: replace with real routes as each flow is built.
-  static void openSupportGuide() => AppFeedback.soon('Асуудлаа шууд бичих');
-  static void openMoodCheck() => AppFeedback.soon('Сэтгэл санаагаа таних');
   static void openGuide() => AppFeedback.soon('Аппын заавар');
 
   static void showHoldHint(int seconds) => Get.snackbar(

@@ -6,6 +6,8 @@ abstract class Routes {
 
   static const String studentHome = '/student';
   static const String complaint = '/student/complaint';
+  static const String supportGuide = '/student/guide';
+  static const String moodCheck = '/mood';
 
   /// Pattern for GetPage; navigate with [report].
   static const String reportPattern = '/student/report/:id';
