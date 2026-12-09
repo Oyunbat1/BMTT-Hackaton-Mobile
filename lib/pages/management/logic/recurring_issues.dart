@@ -15,10 +15,9 @@ class RecurringIssues {
     for (final Report r in reports) {
       counts.update(keyOf(r), (int n) => n + 1, ifAbsent: () => 1);
     }
-    final List<MapEntry<String, int>> shown = counts.entries
-        .where((MapEntry<String, int> e) => e.value >= minGroupSize)
-        .toList()
-      ..sort((MapEntry<String, int> a, MapEntry<String, int> b) => b.value.compareTo(a.value));
+    final List<MapEntry<String, int>> shown =
+        counts.entries.where((MapEntry<String, int> e) => e.value >= minGroupSize).toList()
+          ..sort((MapEntry<String, int> a, MapEntry<String, int> b) => b.value.compareTo(a.value));
     return RecurringIssues(shown, counts.length - shown.length);
   }
 }

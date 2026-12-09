@@ -7,10 +7,12 @@ import '../../../app/widget/app_feedback.dart';
 import '../../../app/widget/emergency_call_bar.dart';
 
 class StudentHomePages {
+  /// "Тусламж, гомдол": one form for asking for help or reporting a problem.
+  static void openHelpOrComplaint() => Get.toNamed<void>(Routes.complaint);
+
   // TODO: replace with real routes as each flow is built.
-  static void openHelp() => AppFeedback.soon('Тусламж хүсэх');
-  static void openComplaint() => Get.toNamed<void>(Routes.complaint);
-  static void openNotSure() => AppFeedback.soon('Алийг сонгохоо мэдэхгүй байна');
+  static void openSupportGuide() => AppFeedback.soon('Асуудлаа шууд бичих');
+  static void openMoodCheck() => AppFeedback.soon('Сэтгэл санаагаа таних');
   static void openGuide() => AppFeedback.soon('Аппын заавар');
 
   static void showHoldHint(int seconds) => Get.snackbar(

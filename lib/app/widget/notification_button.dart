@@ -7,13 +7,16 @@ import '../theme/app_theme.dart';
 
 /// The bell in every header. Shows how many notifications are unseen and opens the list.
 class NotificationButton extends StatelessWidget {
-  const NotificationButton({super.key, this.onGradient = false, this.plain = false});
+  const NotificationButton({super.key, this.onGradient = false, this.plain = false, this.round = false});
 
   /// On the blue header: white icon on a translucent button.
   final bool onGradient;
 
   /// No box around it, for app bars.
   final bool plain;
+
+  /// A 44 px frosted circle, for the new home headers.
+  final bool round;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +34,16 @@ class NotificationButton extends StatelessWidget {
         ),
         style: plain
             ? null
+            : round
+            ? IconButton.styleFrom(
+                fixedSize: const Size(44, 44),
+                foregroundColor: const Color(0xFF101B40),
+                backgroundColor: Colors.white.withValues(alpha: 0.7),
+                side: BorderSide(color: Colors.white.withValues(alpha: 0.9)),
+                shape: const CircleBorder(),
+                shadowColor: const Color(0x12101B40),
+                elevation: 3,
+              )
             : IconButton.styleFrom(
                 foregroundColor: onGradient ? Colors.white : AppColors.text,
                 backgroundColor: onGradient ? Colors.white24 : Colors.white,

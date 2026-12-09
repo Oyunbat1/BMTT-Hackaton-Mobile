@@ -7,6 +7,8 @@ import '../../../app/widget/app_feedback.dart';
 import '../logic/notifications_logic.dart';
 import '../suite/notifications_pages.dart';
 import 'notification_tile.dart';
+import '../../../app/widget/load_error.dart';
+import '../../../app/widget/skeletons.dart';
 
 /// "Мэдэгдэл": what happened on the reports this user can see, with seen / unseen for each.
 /// The same screen serves the student, school, BEG and Ministry; the server decides what each gets.
@@ -62,29 +64,10 @@ class NotificationsView extends GetView<NotificationsLogic> {
     final bool loading = controller.service.isLoading.value;
 
     if (items.isEmpty && loading) {
-      return const <Widget>[
-        Padding(
-          padding: EdgeInsets.only(top: 80),
-          child: Center(child: CircularProgressIndicator()),
-        ),
-      ];
+      return const <Widget>[SkeletonList(label: 'Мэдэгдэл ачаалж байна')];
     }
     if (items.isEmpty && error != null) {
-      return <Widget>[
-        const SizedBox(height: 60),
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            error,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.sosText),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Center(
-          child: TextButton(onPressed: controller.reload, child: const Text('Дахин оролдох')),
-        ),
-      ];
+      return <Widget>[const SizedBox(height: 16), LoadError(onRetry: controller.reload, message: error)];
     }
     if (items.isEmpty) return <Widget>[_empty()];
 

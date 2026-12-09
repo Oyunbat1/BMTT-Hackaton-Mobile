@@ -8,6 +8,8 @@ import '../../management/view/management_widgets.dart';
 import '../logic/staff_inbox_logic.dart';
 import '../state/staff_inbox_state.dart';
 import '../suite/staff_inbox_pages.dart';
+import '../../../app/widget/load_error.dart';
+import '../../../app/widget/skeletons.dart';
 
 /// "Ирсэн хүсэлтүүд": the school's list. Rows reuse the dashboard tile, which shows no student
 /// name or text; those appear only after opening a report.
@@ -70,29 +72,10 @@ class StaffInboxView extends GetView<StaffInboxLogic> {
     final List<Report> shown = controller.shown;
 
     if (controller.state.reports.isEmpty && loading) {
-      return const <Widget>[
-        Padding(
-          padding: EdgeInsets.only(top: 60),
-          child: Center(child: CircularProgressIndicator()),
-        ),
-      ];
+      return const <Widget>[SkeletonList(label: 'Хүсэлтүүд ачаалж байна')];
     }
     if (controller.state.reports.isEmpty && error != null) {
-      return <Widget>[
-        const SizedBox(height: 40),
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            error,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.sosText),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Center(
-          child: TextButton(onPressed: controller.load, child: const Text('Дахин оролдох')),
-        ),
-      ];
+      return <Widget>[const SizedBox(height: 16), LoadError(onRetry: controller.load, message: error)];
     }
     return <Widget>[
       if (error != null)

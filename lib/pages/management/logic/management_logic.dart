@@ -40,10 +40,10 @@ class ManagementLogic extends GetxController {
   List<Report> get filtered => state.reports.where(state.filter.value.matches).toList();
 
   RecurringIssues get recurring => RecurringIssues.from(state.reports, (Report r) {
-        if (state.breakdown.value == Breakdown.category) return r.categoryLabel;
-        final String place = r.location?.trim() ?? '';
-        return place.isEmpty ? 'Байршил бүртгээгүй' : place;
-      });
+    if (state.breakdown.value == Breakdown.category) return r.categoryLabel;
+    final String place = r.location?.trim() ?? '';
+    return place.isEmpty ? 'Байршил бүртгээгүй' : place;
+  });
 
   void setFilter(StatusGroup group) => state.filter.value = group;
 

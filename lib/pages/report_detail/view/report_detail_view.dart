@@ -10,6 +10,8 @@ import '../../auth/view/login_widgets.dart';
 import '../logic/report_detail_logic.dart';
 import '../suite/report_detail_pages.dart';
 import 'report_detail_widgets.dart';
+import '../../../app/widget/load_error.dart';
+import '../../../app/widget/skeletons.dart';
 
 /// One report: where it stands, its history, and the conversation with whoever handles it.
 class ReportDetailView extends GetView<ReportDetailLogic> {
@@ -47,24 +49,11 @@ class ReportDetailView extends GetView<ReportDetailLogic> {
     if (report == null) {
       if (error != null) {
         return ListView(
-          padding: const EdgeInsets.all(32),
-          children: <Widget>[
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                error,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.sosText),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Center(
-              child: TextButton(onPressed: controller.load, child: const Text('Дахин оролдох')),
-            ),
-          ],
+          padding: const EdgeInsets.all(16),
+          children: <Widget>[LoadError(onRetry: controller.load, message: error)],
         );
       }
-      return const Center(child: CircularProgressIndicator());
+      return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: const <Widget>[SkeletonDetail()]);
     }
 
     return Column(

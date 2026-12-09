@@ -12,6 +12,8 @@ import '../logic/management_logic.dart';
 import '../state/management_state.dart';
 import '../suite/management_pages.dart';
 import 'management_widgets.dart';
+import '../../../app/widget/load_error.dart';
+import '../../../app/widget/skeletons.dart';
 
 class ManagementView extends GetView<ManagementLogic> {
   const ManagementView({super.key});
@@ -72,14 +74,12 @@ class ManagementView extends GetView<ManagementLogic> {
     // Never show zeros while loading or after a failure: that would read as "no reports".
     if (total == 0 && (loading || error != null)) {
       return ListView(
-        padding: const EdgeInsets.all(40),
+        padding: const EdgeInsets.all(16),
         children: <Widget>[
           if (loading)
-            const Center(child: CircularProgressIndicator())
-          else ...<Widget>[
-            Text(error!, textAlign: TextAlign.center),
-            TextButton(onPressed: controller.load, child: const Text('Дахин оролдох')),
-          ],
+            const SkeletonList(count: 5, label: 'Хяналтын самбар ачаалж байна')
+          else
+            LoadError(onRetry: controller.load, message: error),
         ],
       );
     }

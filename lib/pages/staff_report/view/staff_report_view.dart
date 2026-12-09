@@ -9,6 +9,8 @@ import '../../../app/widget/status_chip.dart';
 import '../../report_detail/view/report_detail_widgets.dart';
 import '../logic/staff_report_logic.dart';
 import '../suite/staff_report_pages.dart';
+import '../../../app/widget/load_error.dart';
+import '../../../app/widget/skeletons.dart';
 
 enum _Kind { primary, secondary, danger }
 
@@ -49,24 +51,11 @@ class StaffReportView extends GetView<StaffReportLogic> {
     if (report == null) {
       if (error != null) {
         return ListView(
-          padding: const EdgeInsets.all(32),
-          children: <Widget>[
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                error,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.sosText),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Center(
-              child: TextButton(onPressed: controller.load, child: const Text('Дахин оролдох')),
-            ),
-          ],
+          padding: const EdgeInsets.all(16),
+          children: <Widget>[LoadError(onRetry: controller.load, message: error)],
         );
       }
-      return const Center(child: CircularProgressIndicator());
+      return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: const <Widget>[SkeletonDetail()]);
     }
 
     return Column(

@@ -7,6 +7,8 @@ import '../../../app/widget/page_title_bar.dart';
 import '../logic/my_reports_logic.dart';
 import '../suite/my_reports_pages.dart';
 import 'my_report_tile.dart';
+import '../../../app/widget/load_error.dart';
+import '../../../app/widget/skeletons.dart';
 
 /// "Миний хүсэлт" tab: every report this student sent and where it stands.
 class MyReportsView extends GetView<MyReportsLogic> {
@@ -46,29 +48,10 @@ class MyReportsView extends GetView<MyReportsLogic> {
     final bool loading = controller.state.isLoading.value;
 
     if (reports.isEmpty && loading) {
-      return const <Widget>[
-        Padding(
-          padding: EdgeInsets.only(top: 80),
-          child: Center(child: CircularProgressIndicator()),
-        ),
-      ];
+      return const <Widget>[SkeletonList(label: 'Хүсэлтүүд ачаалж байна')];
     }
     if (reports.isEmpty && error != null) {
-      return <Widget>[
-        const SizedBox(height: 60),
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            error,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.sosText),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Center(
-          child: TextButton(onPressed: controller.load, child: const Text('Дахин оролдох')),
-        ),
-      ];
+      return <Widget>[const SizedBox(height: 16), LoadError(onRetry: controller.load, message: error)];
     }
     if (reports.isEmpty) return <Widget>[_empty()];
 
