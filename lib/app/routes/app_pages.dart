@@ -2,6 +2,8 @@ import 'package:get/get.dart';
 
 import '../../pages/management/suite/management_binding.dart';
 import '../../pages/management/view/management_view.dart';
+import '../../pages/attitude_quiz/suite/attitude_quiz_binding.dart';
+import '../../pages/attitude_quiz/view/attitude_quiz_view.dart';
 import '../../pages/auth/suite/auth_binding.dart';
 import '../../pages/auth/view/login_view.dart';
 import '../../pages/mood_check/suite/mood_check_binding.dart';
@@ -61,6 +63,12 @@ abstract class AppPages {
       name: Routes.moodCheck,
       page: () => const MoodCheckView(),
       binding: MoodCheckBinding(),
+      middlewares: <GetMiddleware>[SignedInMiddleware()],
+    ),
+    GetPage<dynamic>(
+      name: Routes.attitudeQuiz,
+      page: () => const AttitudeQuizView(),
+      binding: AttitudeQuizBinding(),
       middlewares: <GetMiddleware>[SignedInMiddleware()],
     ),
     GetPage<dynamic>(

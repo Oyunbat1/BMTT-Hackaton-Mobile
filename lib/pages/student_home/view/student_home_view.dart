@@ -4,8 +4,8 @@ import 'package:get/get.dart';
 import '../../../app/widget/app_feedback.dart';
 import '../../../app/widget/emergency_button.dart';
 import '../../../app/widget/hearme_nav_bar.dart';
-import '../../../app/widget/page_title_bar.dart';
 import '../../my_reports/view/my_reports_view.dart';
+import '../../opportunities/view/opportunities_tab.dart';
 import '../../settings/view/settings_view.dart';
 import '../logic/student_home_logic.dart';
 import '../suite/student_home_pages.dart';
@@ -29,7 +29,7 @@ class StudentHomeView extends GetView<StudentHomeLogic> {
           () => switch (controller.state.tab.value) {
             0 => StudentHomeTab(name: controller.user?.name ?? ''),
             1 => const MyReportsView(),
-            2 => const PlaceholderTab(title: 'Боломж'),
+            2 => const OpportunitiesTab(),
             _ => const SettingsView(),
           },
         ),

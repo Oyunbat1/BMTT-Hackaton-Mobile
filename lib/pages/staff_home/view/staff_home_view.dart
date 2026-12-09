@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../app/widget/app_feedback.dart';
 import '../../../app/widget/hearme_nav_bar.dart';
-import '../../../app/widget/page_title_bar.dart';
+import '../../opportunities/view/opportunities_tab.dart';
 import '../../settings/view/settings_view.dart';
 import '../logic/staff_home_logic.dart';
 import 'staff_home_tab.dart';
@@ -24,7 +24,7 @@ class StaffHomeView extends GetView<StaffHomeLogic> {
         Obx(
           () => switch (controller.state.tab.value) {
             0 => StaffHomeTab(user: controller.user),
-            1 => const PlaceholderTab(title: 'Боломж'),
+            1 => const OpportunitiesTab(),
             _ => const SettingsView(),
           },
         ),
