@@ -63,7 +63,7 @@ class MyReportTile extends StatelessWidget {
                           spacing: 8,
                           runSpacing: 4,
                           children: <Widget>[
-                            StatusChip(report.studentStatusLabel, StatusChip.statusColor(report.status)),
+                            StatusChip.status(report.studentStatusLabel, report.status),
                             StatusChip('Одоо: ${report.levelLabel}', AppColors.primary),
                             if (report.isAnonymous) const StatusChip('Нууцалсан', AppColors.textMuted),
                           ],

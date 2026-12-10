@@ -129,7 +129,7 @@ class StaffReportView extends GetView<StaffReportLogic> {
             spacing: 8,
             runSpacing: 4,
             children: <Widget>[
-              StatusChip(report.statusLabel, StatusChip.statusColor(report.status)),
+              StatusChip.status(report.statusLabel, report.status),
               StatusChip('Одоо: ${report.levelLabel}', AppColors.primary),
               if (!report.canAct) const StatusChip('Зөвхөн харах', AppColors.textMuted),
             ],

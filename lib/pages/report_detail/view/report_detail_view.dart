@@ -124,7 +124,7 @@ class ReportDetailView extends GetView<ReportDetailLogic> {
             spacing: 8,
             runSpacing: 4,
             children: <Widget>[
-              StatusChip(report.studentStatusLabel, StatusChip.statusColor(report.status)),
+              StatusChip.status(report.studentStatusLabel, report.status),
               StatusChip('Одоо: ${report.levelLabel}', AppColors.primary),
             ],
           ),

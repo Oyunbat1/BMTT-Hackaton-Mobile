@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/widget/home_card.dart';
+import '../../../app/widget/status_chip.dart';
 import '../suite/opportunities_pages.dart';
 
 const Color oppInk = Color(0xFF0B1736);
@@ -191,23 +192,21 @@ class OppBadge extends StatelessWidget {
 
   final String text;
 
-  /// Green for free, amber for paid, blue when not about money.
+  /// Green with a crossed-out coin for free, amber with a banknote for paid, plain blue when not
+  /// about money. The icon repeats the colour's meaning for people who cannot tell them apart.
   final bool? free;
 
   @override
   Widget build(BuildContext context) {
-    final (Color bg, Color fg) = switch (free) {
-      true => (const Color(0xFFE7F8EF), const Color(0xFF0F7A45)),
-      false => (const Color(0xFFFFF4DB), oppGold),
-      null => (const Color(0xFFEAF1FF), oppBlue),
+    final (Color bg, Color fg, IconData? icon) = switch (free) {
+      true => (const Color(0xFFE7F8EF), const Color(0xFF0F7A45), Icons.money_off_rounded),
+      false => (const Color(0xFFFFF4DB), oppGold, Icons.payments_rounded),
+      null => (const Color(0xFFEAF1FF), oppBlue, null),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
-      child: Text(
-        text,
-        style: TextStyle(color: fg, fontSize: 11.5, fontWeight: FontWeight.w800),
-      ),
+      child: chipLabel(text, fg, icon, FontWeight.w800),
     );
   }
 }

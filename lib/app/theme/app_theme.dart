@@ -8,7 +8,8 @@ abstract class AppColors {
   static const Color violet = Color(0xFF6B66FF);
   static const Color background = Color(0xFFFAF9F6);
   static const Color text = Color(0xFF1A1D24);
-  static const Color textMuted = Color(0xFF64748B);
+  // Darkened from #64748B so small grey text on tinted chips still meets 4.5:1 contrast.
+  static const Color textMuted = Color(0xFF5B6A80);
   static const Color hint = Color(0xFF94A3B8);
   static const Color border = Color(0xFFE9ECF2);
 
@@ -45,9 +46,7 @@ abstract class AppTheme {
     // Noto Sans is bundled in assets/fonts (variable font, all Mongolian Cyrillic letters).
     return base.copyWith(
       textTheme: base.textTheme.apply(bodyColor: AppColors.text, displayColor: AppColors.text),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-      ),
+      filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50))),
     );
   }
 }

@@ -71,8 +71,10 @@ void main() {
 
   for (final UserRole role in <UserRole>[UserRole.student, UserRole.school]) {
     testWidgets('Боломж screens render for ${role.name}', (WidgetTester t) async {
+      final SemanticsHandle semantics = t.ensureSemantics();
       await t.runAsync(() => _setUp(role));
       await _pump(t, const Scaffold(body: OpportunitiesTab()));
+      await expectLater(t, meetsGuideline(textContrastGuideline));
       expect(find.text('Очих газрууд'), role == UserRole.student ? findsOneWidget : findsNothing);
       await _scrollTo(t, find.text('Quiz асуулт'));
 
@@ -84,6 +86,7 @@ void main() {
         const ProgramsPage(),
       ]) {
         await _pump(t, page);
+        await expectLater(t, meetsGuideline(textContrastGuideline));
       }
 
       final Exercise e = Get.find<OpportunitiesLogic>().exercises.first;
@@ -99,6 +102,7 @@ void main() {
       await t.tap(find.textContaining('Номын сангийн').first);
       await t.pumpAndSettle();
       expect(find.byType(BottomSheet), findsOneWidget);
+      semantics.dispose();
     });
 
     testWidgets('quiz runs to the result for ${role.name}', (WidgetTester t) async {
