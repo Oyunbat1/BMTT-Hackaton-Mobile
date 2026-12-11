@@ -48,7 +48,10 @@ class _LoginViewState extends State<LoginView> {
             const Positioned(left: 0, right: 0, top: 0, child: LoginTopWave()),
             SafeArea(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(32, 64, 32, 24),
+                // No bounce: the screen stays put when everything fits; it only scrolls if it doesn't
+                // (small phone, keyboard open).
+                physics: const ClampingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(32, 48, 32, 16),
                 children: <Widget>[
                   const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -59,14 +62,14 @@ class _LoginViewState extends State<LoginView> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Image.asset('assets/images/login_characters.png', height: 150, excludeFromSemantics: true),
+                  Image.asset('assets/images/login_characters.png', height: 110, excludeFromSemantics: true),
                   const SizedBox(height: 6),
                   const Text(
                     'Тавтай морилно уу!',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
                   ),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 14),
                   PillField(
                     controller: _loginCtrl,
                     hint: 'Нэвтрэх нэр',
@@ -74,7 +77,7 @@ class _LoginViewState extends State<LoginView> {
                     autofill: AutofillHints.username,
                     action: TextInputAction.next,
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 10),
                   Obx(
                     () => PillField(
                       controller: _passCtrl,
@@ -115,10 +118,10 @@ class _LoginViewState extends State<LoginView> {
                     () => GradientButton(label: 'Нэвтрэх', busy: controller.state.isLoading.value, onPressed: _submit),
                   ),
                   if (AppConfig.demoLogin) ...<Widget>[
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 12),
                     DemoLoginCard(onSelect: (String account) => _go(controller.demoLogin(account))),
                   ],
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 12),
                   const Text(
                     'Яаралтай аюултай байвал шууд залга:',
                     textAlign: TextAlign.center,
