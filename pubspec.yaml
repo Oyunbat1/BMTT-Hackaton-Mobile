@@ -53,6 +53,7 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.8
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -119,3 +120,12 @@ flutter_launcher_icons:
     generate: true
     background_color: "#2B58C4"
     theme_color: "#2B58C4"
+
+# Branded launch screen (shown before Flutter starts). Regenerate with: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#DCF0FF"
+  image: assets/splash/splash_logo.png
+  android_12:
+    color: "#DCF0FF"
+    image: assets/splash/splash_logo_android12.png
+  web: false

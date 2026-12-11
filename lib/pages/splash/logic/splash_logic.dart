@@ -17,7 +17,12 @@ class SplashLogic extends GetxController {
   }
 
   Future<void> _decide() async {
-    if (!_auth.isLoggedIn) return SplashPages.goOnboarding();
+    // Keep the splash up long enough to be seen; the session check runs meanwhile.
+    final Future<void> shown = Future<void>.delayed(const Duration(milliseconds: 1200));
+    if (!_auth.isLoggedIn) {
+      await shown;
+      return SplashPages.goOnboarding();
+    }
     try {
       await _auth.verify();
     } on ApiException catch (e) {
@@ -25,6 +30,7 @@ class SplashLogic extends GetxController {
       if (e.status == 401) return;
       // Offline / server down: keep the cached session, the home screen will show the error.
     }
+    await shown;
     state.isChecking.value = false;
     Get.find<NotificationService>().refresh();
     SplashPages.goHome(_auth.user.value!);
