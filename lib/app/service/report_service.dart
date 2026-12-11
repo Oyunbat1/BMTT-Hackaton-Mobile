@@ -15,7 +15,7 @@ class ReportService extends GetxService {
     return (data['reports'] as List<dynamic>).map((dynamic r) => Report.fromJson(r as Map<String, dynamic>)).toList();
   }
 
-  /// Student sends a report. The server enforces the daily limit and who may see it
+  /// Student sends a report. The server decides who may see it
   /// (see targetLevel in back-end/src/lib/reports.js).
   Future<CreatedReport> create({
     required String category,
