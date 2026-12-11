@@ -7,6 +7,8 @@ import '../../pages/attitude_quiz/view/attitude_quiz_view.dart';
 import '../../pages/auth/suite/auth_binding.dart';
 import '../../pages/auth/view/login_view.dart';
 import '../../pages/mood_check/suite/mood_check_binding.dart';
+import '../../pages/onboarding/suite/onboarding_binding.dart';
+import '../../pages/onboarding/view/onboarding_view.dart';
 import '../../pages/mood_check/view/mood_check_view.dart';
 import '../../pages/notifications/suite/notifications_binding.dart';
 import '../../pages/notifications/view/notifications_view.dart';
@@ -35,6 +37,7 @@ abstract class AppPages {
   static final List<GetPage<dynamic>> routes = <GetPage<dynamic>>[
     GetPage<dynamic>(name: Routes.splash, page: () => const SplashView(), binding: SplashBinding()),
     GetPage<dynamic>(name: Routes.login, page: () => const LoginView(), binding: AuthBinding()),
+    GetPage<dynamic>(name: Routes.onboarding, page: () => const OnboardingView(), binding: OnboardingBinding()),
     GetPage<dynamic>(
       name: Routes.studentHome,
       page: () => const StudentHomeView(),

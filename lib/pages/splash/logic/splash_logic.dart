@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../app/service/api_client.dart';
 import '../../../app/service/auth_service.dart';
 import '../../../app/service/notification_service.dart';
+import '../../onboarding/logic/onboarding_logic.dart';
 import '../state/splash_state.dart';
 import '../suite/splash_pages.dart';
 
@@ -17,7 +18,7 @@ class SplashLogic extends GetxController {
   }
 
   Future<void> _decide() async {
-    if (!_auth.isLoggedIn) return SplashPages.goLogin();
+    if (!_auth.isLoggedIn) return OnboardingLogic.isDone ? SplashPages.goLogin() : SplashPages.goOnboarding();
     try {
       await _auth.verify();
     } on ApiException catch (e) {

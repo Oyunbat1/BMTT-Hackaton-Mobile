@@ -6,7 +6,6 @@ import '../../../app/routes/app_routes.dart';
 import '../../../app/service/api_client.dart';
 import '../../../app/service/report_service.dart';
 import '../../../app/theme/app_theme.dart';
-import '../../../app/widget/app_feedback.dart';
 import '../../../app/widget/emergency_call_bar.dart';
 
 class StudentHomePages {
@@ -16,8 +15,8 @@ class StudentHomePages {
   static void openSupportGuide() => Get.toNamed<void>(Routes.supportGuide);
   static void openMoodCheck() => Get.toNamed<void>(Routes.moodCheck);
 
-  // TODO: replace with real routes as each flow is built.
-  static void openGuide() => AppFeedback.soon('Аппын заавар');
+  /// "Аппын заавар": the intro slides again.
+  static void openGuide() => Get.toNamed<void>(Routes.onboarding, arguments: 'replay');
 
   static void showHoldHint(int seconds) => Get.snackbar(
     'Яаралтай тусламж',

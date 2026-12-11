@@ -3,6 +3,7 @@ import '../model/user_model.dart';
 abstract class Routes {
   static const String splash = '/splash';
   static const String login = '/login';
+  static const String onboarding = '/onboarding';
 
   static const String studentHome = '/student';
   static const String complaint = '/student/complaint';

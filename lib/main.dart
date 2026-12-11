@@ -30,7 +30,7 @@ class SosApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
-      title: 'HearMe',
+      title: 'HeyBro!',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       initialRoute: AppPages.initial,

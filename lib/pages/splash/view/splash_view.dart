@@ -14,7 +14,7 @@ class SplashView extends StatelessWidget {
           children: <Widget>[
             BrandLogo(size: 84),
             SizedBox(height: 16),
-            Text('HearMe', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800)),
+            Text('HeyBro!', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900)),
             SizedBox(height: 24),
             CircularProgressIndicator(semanticsLabel: 'Ачаалж байна'),
           ],

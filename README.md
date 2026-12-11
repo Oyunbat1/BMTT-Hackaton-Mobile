@@ -1,4 +1,4 @@
-# HearMe mobile (Flutter + GetX, LaS-Vegas)
+# HeyBro! mobile (Flutter + GetX, LaS-Vegas)
 
 One app for every role: students land on the SOS home; school / BEG / Ministry staff land on the inbox.
 Flutter web is the staff dashboard for the demo.

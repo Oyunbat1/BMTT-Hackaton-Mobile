@@ -4,7 +4,7 @@
     <!-- Android 13+: needed to show push notifications. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
-        android:label="HearMe"
+        android:label="HeyBro!"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

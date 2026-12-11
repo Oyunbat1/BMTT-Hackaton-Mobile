@@ -66,6 +66,7 @@ flutter:
 
   assets:
     - assets/data/
+    - assets/images/
 
   # Noto Sans (SIL OFL, see assets/fonts/OFL.txt): one variable file with every weight, and it
   # includes all Mongolian Cyrillic letters (Ө ө Ү ү). Bundled so it works offline.

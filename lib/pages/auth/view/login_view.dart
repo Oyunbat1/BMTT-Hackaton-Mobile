@@ -48,17 +48,19 @@ class _LoginViewState extends State<LoginView> {
             const Positioned(left: 0, right: 0, top: 0, child: LoginTopWave()),
             SafeArea(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(32, 96, 32, 24),
+                padding: const EdgeInsets.fromLTRB(32, 64, 32, 24),
                 children: <Widget>[
                   const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
                       BrandLogo(),
                       SizedBox(width: 10),
-                      Text('HearMe', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                      Text('HeyBro!', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 10),
+                  Image.asset('assets/images/login_characters.png', height: 150, excludeFromSemantics: true),
+                  const SizedBox(height: 6),
                   const Text(
                     'Тавтай морилно уу!',
                     textAlign: TextAlign.center,
