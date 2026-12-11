@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
@@ -14,6 +16,7 @@ class ReportDetailLogic extends GetxController {
   final ReportDetailState state = ReportDetailState();
   final ReportService _reports = Get.find<ReportService>();
   final TextEditingController draft = TextEditingController();
+  Timer? _live;
 
   /// From the route /student/report/:id
   late final int? reportId = int.tryParse(Get.parameters['id'] ?? '');
@@ -25,10 +28,15 @@ class ReportDetailLogic extends GetxController {
   void onInit() {
     super.onInit();
     load();
+    final int? id = reportId;
+    if (id != null) {
+      _live = _reports.watchMessages(id, state.messages, paused: () => state.isLoading.value || state.isSending.value);
+    }
   }
 
   @override
   void onClose() {
+    _live?.cancel();
     draft.dispose();
     super.onClose();
   }

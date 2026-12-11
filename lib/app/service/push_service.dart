@@ -6,11 +6,13 @@ import 'package:get_storage/get_storage.dart';
 
 import '../model/user_model.dart';
 import '../routes/app_routes.dart';
+import '../widget/push_banner.dart';
 import 'auth_service.dart';
 import 'notification_service.dart';
 
-/// Android push (Firebase Cloud Messaging). Staff phones subscribe to their inbox's topic, and the
-/// backend sends to that topic when a report arrives or is moved up (back-end/src/lib/push.js).
+/// Android push (Firebase Cloud Messaging). Staff phones subscribe to their inbox's topic, students
+/// to their own. The backend sends when a report arrives or moves up, and on every chat message
+/// (back-end/src/lib/push.js).
 ///
 /// Android only: iOS needs an Apple developer account. Without android/app/google-services.json
 /// Firebase does not start, and the app works as before without push.
@@ -18,8 +20,9 @@ class PushService extends GetxService {
   final GetStorage _box = GetStorage();
   bool _ready = false;
 
-  /// Inbox topic for a staff user; students get none.
+  /// Staff get their inbox's topic, a student their own (for staff replies).
   static String? topicFor(AppUser? user) => switch (user?.role) {
+    UserRole.student => 'student_${user!.id}',
     UserRole.school when user!.schoolId != null => 'school_${user.schoolId}',
     UserRole.beg when user!.begId != null => 'beg_${user.begId}',
     UserRole.ministry => 'ministry',
@@ -39,12 +42,13 @@ class PushService extends GetxService {
     // In the foreground Android shows nothing by itself, so show it in the app.
     FirebaseMessaging.onMessage.listen((RemoteMessage m) {
       Get.find<NotificationService>().refresh();
-      Get.snackbar(
-        m.notification?.title ?? 'Шинэ мэдэгдэл',
-        m.notification?.body ?? '',
-        snackPosition: SnackPosition.TOP,
-        duration: const Duration(seconds: 6),
-        onTap: (_) => _open(m),
+      final String? route = _routeFor(m);
+      if (route != null && Get.currentRoute == route) return; // that chat is open and updates itself
+      PushBanner.show(
+        title: m.notification?.title ?? 'Шинэ мэдэгдэл ирлээ',
+        refCode: m.data['refCode']?.toString(),
+        urgent: m.data['urgent'] == '1',
+        onOpen: () => _open(m),
       );
     });
     FirebaseMessaging.onMessageOpenedApp.listen(_open);
@@ -72,10 +76,16 @@ class PushService extends GetxService {
     }
   }
 
-  void _open(RemoteMessage m) {
+  /// The report (and its chat) a push is about, as the logged-in user opens it.
+  static String? _routeFor(RemoteMessage m) {
     final int? id = int.tryParse(m.data['reportId']?.toString() ?? '');
-    if (id != null && topicFor(Get.find<AuthService>().user.value) != null) {
-      Get.toNamed<void>(Routes.staffReport(id));
-    }
+    final AppUser? user = Get.find<AuthService>().user.value;
+    if (id == null || user == null) return null;
+    return user.role == UserRole.student ? Routes.report(id) : Routes.staffReport(id);
+  }
+
+  void _open(RemoteMessage m) {
+    final String? route = _routeFor(m);
+    if (route != null && Get.currentRoute != route) Get.toNamed<void>(route);
   }
 }

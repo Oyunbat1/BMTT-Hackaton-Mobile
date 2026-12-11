@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 
 import '../model/report_model.dart';
@@ -49,6 +51,25 @@ class ReportService extends GetxService {
     return (data['messages'] as List<dynamic>)
         .map((dynamic m) => ReportMessage.fromJson(m as Map<String, dynamic>))
         .toList();
+  }
+
+  /// Live chat. The API runs on Vercel (no sockets), so an open chat asks for new messages every
+  /// few seconds and only updates the list when something changed. Cancel the timer on close.
+  Timer watchMessages(int id, RxList<ReportMessage> into, {required bool Function() paused}) {
+    bool inFlight = false;
+    return Timer.periodic(const Duration(seconds: 3), (_) async {
+      if (inFlight || paused()) return;
+      inFlight = true;
+      try {
+        final List<ReportMessage> fresh = await messages(id);
+        final bool changed = fresh.length != into.length || (fresh.isNotEmpty && fresh.last.id != into.last.id);
+        if (changed && !paused()) into.assignAll(fresh);
+      } on ApiException {
+        // Offline or server busy: the next tick tries again.
+      } finally {
+        inFlight = false;
+      }
+    });
   }
 
   Future<void> sendMessage(int id, String body) async {
