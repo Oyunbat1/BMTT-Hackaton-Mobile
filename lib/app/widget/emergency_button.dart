@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/app_theme.dart';
 
@@ -17,14 +18,27 @@ class EmergencyButton extends StatefulWidget {
 class _EmergencyButtonState extends State<EmergencyButton> with SingleTickerProviderStateMixin {
   late final AnimationController _hold =
       AnimationController(
-        vsync: this,
-        duration: Duration(seconds: widget.seconds),
-      )..addStatusListener((AnimationStatus status) {
-        if (status == AnimationStatus.completed) {
-          _hold.reset();
-          widget.onTriggered();
-        }
-      });
+          vsync: this,
+          duration: Duration(seconds: widget.seconds),
+        )
+        ..addStatusListener((AnimationStatus status) {
+          if (status == AnimationStatus.completed) {
+            HapticFeedback.vibrate(); // full motor buzz (works even when touch feedback is off): alert going out
+            _hold.reset();
+            widget.onTriggered();
+          }
+        })
+        ..addListener(_tick);
+
+  int _lastSecond = 0;
+
+  /// One firm tap per second held, so the child feels the countdown without looking at the screen.
+  void _tick() {
+    if (!_hold.isAnimating) return;
+    final int second = (_hold.value * widget.seconds).floor();
+    if (second > _lastSecond) HapticFeedback.heavyImpact();
+    _lastSecond = second;
+  }
 
   @override
   void dispose() {
@@ -48,7 +62,11 @@ class _EmergencyButtonState extends State<EmergencyButton> with SingleTickerProv
       onTap: widget.onTriggered,
       excludeSemantics: true,
       child: Listener(
-        onPointerDown: (_) => _hold.forward(from: 0),
+        onPointerDown: (_) {
+          HapticFeedback.mediumImpact(); // touch registered
+          _lastSecond = 0;
+          _hold.forward(from: 0);
+        },
         onPointerUp: (_) => _release(),
         onPointerCancel: (_) => _hold.reset(),
         child: Column(
@@ -59,8 +77,8 @@ class _EmergencyButtonState extends State<EmergencyButton> with SingleTickerProv
               builder: (BuildContext context, _) {
                 final int left = (widget.seconds * (1 - _hold.value)).ceil();
                 return Container(
-                  width: 62,
-                  height: 62,
+                  width: 78,
+                  height: 78,
                   padding: const EdgeInsets.all(5),
                   decoration: const BoxDecoration(color: AppColors.sosSurface, shape: BoxShape.circle),
                   child: Stack(
@@ -72,9 +90,9 @@ class _EmergencyButtonState extends State<EmergencyButton> with SingleTickerProv
                         child: _hold.isAnimating
                             ? Text(
                                 '$left',
-                                style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900),
+                                style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900),
                               )
-                            : const Icon(Icons.gpp_maybe_outlined, color: Colors.white, size: 26),
+                            : const Icon(Icons.gpp_maybe_outlined, color: Colors.white, size: 34),
                       ),
                       if (_hold.isAnimating)
                         CircularProgressIndicator(value: _hold.value, color: AppColors.sosText, strokeWidth: 4),

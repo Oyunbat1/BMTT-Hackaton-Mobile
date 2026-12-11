@@ -27,7 +27,7 @@ class HearMeNavBar extends StatelessWidget {
           child: _NavButton(item: items[i], selected: i == index, onTap: () => onSelect(i)),
         ),
     ];
-    if (center != null) children.insert(items.length ~/ 2, SizedBox(width: 104, child: center));
+    if (center != null) children.insert(items.length ~/ 2, SizedBox(width: 110, child: center));
 
     return Container(
       decoration: const BoxDecoration(
