@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../app/model/report_model.dart';
 import '../../../app/routes/app_routes.dart';
+import '../../../app/service/api_client.dart';
+import '../../../app/service/report_service.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widget/app_feedback.dart';
 import '../../../app/widget/emergency_call_bar.dart';
@@ -23,26 +26,49 @@ class StudentHomePages {
     margin: const EdgeInsets.all(12),
   );
 
-  /// Sending an alert is NOT connected yet — say so plainly and offer a phone call.
-  static void showEmergency() => Get.dialog<void>(
-    AlertDialog(
-      backgroundColor: Colors.white,
-      title: const Text(
-        'Дохио илгээгдээгүй',
-        style: TextStyle(color: AppColors.sosText, fontWeight: FontWeight.w800),
-      ),
-      content: const Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Text(
-            'Апп-аар дохио илгээх хэсэг хараахан холбогдоогүй байна. '
-            'Аюултай байвал доорх дугаар руу ШУУД залгана уу.',
+  /// The 5 s hold sends a high-severity report to the school inbox (same API as the help form).
+  /// The dialog only says "sent" after the server confirmed it; otherwise it says "not sent" and offers the call.
+  static Future<void> showEmergency() async {
+    Get.dialog<void>(const Center(child: CircularProgressIndicator()), barrierDismissible: false);
+    CreatedReport? sent;
+    String error = 'Холболт амжилтгүй боллоо.';
+    try {
+      sent = await Get.find<ReportService>().create(
+        category: 'physical',
+        severity: 'high',
+        description: 'ЯАРАЛТАЙ ДОХИО: сурагч яаралтай тусламжийн товч дарсан.',
+        targetLevel: 'SCHOOL',
+        isAnonymous: false,
+      );
+    } on ApiException catch (e) {
+      error = e.message;
+    } catch (_) {}
+    Get.back<void>(); // loading
+    await Get.dialog<void>(
+      AlertDialog(
+        backgroundColor: Colors.white,
+        title: Text(
+          sent == null ? 'Дохио илгээгдээгүй' : 'Дохио илгээгдлээ',
+          style: TextStyle(
+            color: sent == null ? AppColors.sosText : const Color(0xFF146C43),
+            fontWeight: FontWeight.w800,
           ),
-          SizedBox(height: 16),
-          EmergencyCallBar(),
-        ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(
+              sent == null
+                  ? '$error Аюултай байвал доорх дугаар руу ШУУД залгана уу.'
+                  : 'Сургуулийн захиргаанд очлоо (${sent.refCode}). '
+                        'Аюултай байвал доорх дугаар руу ШУУД залгана уу.',
+            ),
+            const SizedBox(height: 16),
+            const EmergencyCallBar(),
+          ],
+        ),
+        actions: <Widget>[TextButton(onPressed: () => Get.back<void>(), child: const Text('Хаах'))],
       ),
-      actions: <Widget>[TextButton(onPressed: () => Get.back<void>(), child: const Text('Хаах'))],
-    ),
-  );
+    );
+  }
 }
