@@ -4,6 +4,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Push needs android/app/google-services.json from Firebase. Without it the app still builds, just without push.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "mn.bmtt.sos_app"
     compileSdk = flutter.compileSdkVersion

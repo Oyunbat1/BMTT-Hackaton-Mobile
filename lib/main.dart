@@ -6,6 +6,7 @@ import 'app/routes/app_pages.dart';
 import 'app/service/api_client.dart';
 import 'app/service/auth_service.dart';
 import 'app/service/notification_service.dart';
+import 'app/service/push_service.dart';
 import 'app/service/report_service.dart';
 import 'app/theme/app_theme.dart';
 
@@ -17,6 +18,8 @@ Future<void> main() async {
   Get.put<AuthService>(AuthService(), permanent: true);
   Get.put<ReportService>(ReportService(), permanent: true);
   Get.put<NotificationService>(NotificationService(), permanent: true);
+  // Not awaited: the app starts without waiting for Firebase.
+  Get.put<PushService>(PushService(), permanent: true).init(Get.find<AuthService>().user);
 
   runApp(const SosApp());
 }

@@ -41,3 +41,35 @@ Not built yet: help request, complaint, my requests, report detail, notification
 offers 108 / 102. Keep that message until a real alert exists.
 
 Demo login buttons use the seeded accounts; build with `--dart-define=DEMO_LOGIN=false` to hide them.
+
+## Push notifications (Android only)
+
+iOS push needs an Apple developer account, so push is Android only for now. Staff phones subscribe to
+one Firebase topic for their inbox (`school_<id>`, `beg_<id>`, `ministry`). When a student sends a
+report, or a report is moved up a level, the backend pushes to that inbox's topic. There is no
+device-token table. The push never contains the student's name or the description.
+
+Without the Firebase files the app builds and runs as before, just without push.
+
+### One-time setup
+
+1. [Firebase console](https://console.firebase.google.com) → create a project (Analytics not needed).
+2. Add an **Android app** with package name `mn.bmtt.sos_app`. Download `google-services.json` and put it at
+   `mobile/android/app/google-services.json`.
+3. Project settings → **Service accounts** → *Generate new private key*. This JSON is a secret: never commit it.
+4. Vercel → back-end project → Settings → Environment Variables: add `FIREBASE_SERVICE_ACCOUNT`, paste the
+   whole JSON as the value, then redeploy. For a local backend put the same line in `back-end/.env.local`.
+
+### Test: student phone → school phone
+
+1. Build the APK (it uses the deployed backend, `env/prod.json`): `./run.sh apk`.
+2. Send `build/app/outputs/flutter-apk/app-release.apk` to the tester's Android phone and install it
+   (allow "install unknown apps").
+3. Tester logs in as `school1` and allows notifications. That subscribes the phone to its school's topic.
+4. Tester closes the app or locks the phone.
+5. On your device, log in as `student1` (a student of the same school) and hold the SOS button for 5 s.
+6. The tester's phone shows "Яаралтай дохио ирлээ". Tapping it opens the report.
+
+If nothing arrives: check the Vercel function logs for `push failed`. Also check that the tester allowed
+notifications, and that `student1` and `school1` are in the same school. Some phones (Xiaomi, Huawei,
+Oppo) block background apps: set battery to "No restrictions" for HearMe.

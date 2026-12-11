@@ -6,8 +6,9 @@
 #   ./run.sh android         Android emulator, local backend (env/dev-android.json)
 #   ./run.sh web             Chrome (staff dashboard), local backend
 #   ./run.sh ios dev --api   also start the Next.js backend on :3100 first
+#   ./run.sh apk             release APK for testers, deployed backend (env/prod.json)
 #
-# Usage: ./run.sh [ios|android|web] [dev|prod] [--api]
+# Usage: ./run.sh [ios|android|web|apk] [dev|prod] [--api]
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -26,6 +27,12 @@ else
 fi
 
 case "$TARGET" in
+  apk)
+    # Testers' phones cannot reach localhost, so the APK always talks to the deployed backend.
+    "${FLUTTER[@]}" build apk --release --dart-define-from-file=env/prod.json
+    echo "APK: $(pwd)/build/app/outputs/flutter-apk/app-release.apk"
+    exit 0
+    ;;
   ios)
     DEVICE_NAME="iPhone 17 Pro"
     if ! xcrun simctl list devices booted | grep -q "Booted"; then
@@ -43,7 +50,7 @@ case "$TARGET" in
     DEVICE=(-d chrome)
     ;;
   *)
-    echo "Unknown target '$TARGET'. Use ios, android or web." >&2
+    echo "Unknown target '$TARGET'. Use ios, android, web or apk." >&2
     exit 1
     ;;
 esac
