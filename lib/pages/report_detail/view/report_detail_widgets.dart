@@ -204,17 +204,102 @@ class TimelinePanel extends StatelessWidget {
 
 /// "Харилцан яриа": the message thread. Shared by the student and staff screens.
 class ConversationPanel extends StatelessWidget {
-  const ConversationPanel({super.key, required this.messages});
+  const ConversationPanel({super.key, required this.messages, this.otherTyping = false});
 
   final List<ReportMessage> messages;
+
+  /// The other side is typing: shows a "Бичиж байна…" bubble under the thread.
+  final bool otherTyping;
 
   @override
   Widget build(BuildContext context) {
     return DetailPanel(
       title: 'Харилцан яриа',
-      child: messages.isEmpty
-          ? const Text('Одоогоор мессеж алга.', style: TextStyle(color: AppColors.textMuted, fontSize: 13))
-          : Column(children: <Widget>[for (final ReportMessage m in messages) MessageBubble(message: m)]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (messages.isEmpty && !otherTyping)
+            const Text('Одоогоор мессеж алга.', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+          for (final ReportMessage m in messages) MessageBubble(message: m),
+          if (otherTyping) const TypingBubble(),
+        ],
+      ),
+    );
+  }
+}
+
+/// Grey bubble with three bouncing dots, on the other side's (left) edge.
+class TypingBubble extends StatefulWidget {
+  const TypingBubble({super.key});
+
+  @override
+  State<TypingBubble> createState() => _TypingBubbleState();
+}
+
+class _TypingBubbleState extends State<TypingBubble> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    MediaQuery.of(context).disableAnimations ? _c.stop() : _c.repeat();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      label: 'Нөгөө тал бичиж байна',
+      excludeSemantics: true,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+          decoration: const BoxDecoration(
+            color: Color(0xFFF1F4FA),
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(18),
+              topRight: Radius.circular(18),
+              bottomLeft: Radius.circular(4),
+              bottomRight: Radius.circular(18),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              AnimatedBuilder(
+                animation: _c,
+                builder: (BuildContext context, Widget? _) => Row(
+                  children: List<Widget>.generate(3, (int i) {
+                    // Each dot rises in turn, a third of a cycle apart.
+                    final double t = (_c.value - i / 3) % 1;
+                    final double lift = _c.isAnimating && t < 0.5 ? (0.25 - (t - 0.25) * (t - 0.25)) * 16 : 0;
+                    return Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 2),
+                      width: 7,
+                      height: 7,
+                      transform: Matrix4.translationValues(0, -lift, 0),
+                      decoration: const BoxDecoration(color: AppColors.hint, shape: BoxShape.circle),
+                    );
+                  }),
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Text(
+                'Бичиж байна…',
+                style: TextStyle(color: AppColors.textMuted, fontSize: 12.5, fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -90,7 +90,10 @@ class StaffReportView extends GetView<StaffReportLogic> {
                 TimelinePanel(events: controller.state.timeline.toList()),
                 if (report.canAct) ...<Widget>[const SizedBox(height: 14), _actions(report)],
                 const SizedBox(height: 14),
-                ConversationPanel(messages: controller.state.messages.toList()),
+                ConversationPanel(
+                  messages: controller.state.messages.toList(),
+                  otherTyping: controller.state.otherTyping.value,
+                ),
               ],
             ),
           ),

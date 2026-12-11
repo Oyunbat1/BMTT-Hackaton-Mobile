@@ -86,7 +86,10 @@ class ReportDetailView extends GetView<ReportDetailLogic> {
                 TimelinePanel(events: controller.state.timeline.toList()),
                 if (report.status == 'RESOLVED') ...<Widget>[const SizedBox(height: 14), _solvedCard()],
                 const SizedBox(height: 14),
-                ConversationPanel(messages: controller.state.messages.toList()),
+                ConversationPanel(
+                  messages: controller.state.messages.toList(),
+                  otherTyping: controller.state.otherTyping.value,
+                ),
               ],
             ),
           ),

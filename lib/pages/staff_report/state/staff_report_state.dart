@@ -7,6 +7,9 @@ class StaffReportState {
   final RxList<ReportEvent> timeline = <ReportEvent>[].obs;
   final RxList<ReportMessage> messages = <ReportMessage>[].obs;
 
+  /// The other side is typing in the chat (from the 3-second chat check).
+  final RxBool otherTyping = false.obs;
+
   final RxBool isLoading = false.obs;
   final RxnString error = RxnString();
 

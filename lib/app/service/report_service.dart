@@ -46,24 +46,46 @@ class ReportService extends GetxService {
     );
   }
 
-  Future<List<ReportMessage>> messages(int id) async {
+  Future<List<ReportMessage>> messages(int id) async => (await chat(id)).messages;
+
+  /// The thread, plus whether the other side is typing right now.
+  Future<({List<ReportMessage> messages, bool typing})> chat(int id) async {
     final Map<String, dynamic> data = await _api.get('/reports/$id/messages');
-    return (data['messages'] as List<dynamic>)
-        .map((dynamic m) => ReportMessage.fromJson(m as Map<String, dynamic>))
-        .toList();
+    return (
+      messages: (data['messages'] as List<dynamic>)
+          .map((dynamic m) => ReportMessage.fromJson(m as Map<String, dynamic>))
+          .toList(),
+      typing: data['typing'] as bool? ?? false,
+    );
+  }
+
+  /// "I am typing" ping. Best effort: a lost ping only hides the indicator for a moment.
+  Future<void> sendTyping(int id) async {
+    try {
+      await _api.post('/reports/$id/typing');
+    } on ApiException {
+      // ignore
+    }
   }
 
   /// Live chat. The API runs on Vercel (no sockets), so an open chat asks for new messages every
   /// few seconds and only updates the list when something changed. Cancel the timer on close.
-  Timer watchMessages(int id, RxList<ReportMessage> into, {required bool Function() paused}) {
+  Timer watchMessages(
+    int id,
+    RxList<ReportMessage> into, {
+    required RxBool otherTyping,
+    required bool Function() paused,
+  }) {
     bool inFlight = false;
     return Timer.periodic(const Duration(seconds: 3), (_) async {
       if (inFlight || paused()) return;
       inFlight = true;
       try {
-        final List<ReportMessage> fresh = await messages(id);
+        final (:List<ReportMessage> messages, :bool typing) = await chat(id);
+        final List<ReportMessage> fresh = messages;
         final bool changed = fresh.length != into.length || (fresh.isNotEmpty && fresh.last.id != into.last.id);
         if (changed && !paused()) into.assignAll(fresh);
+        otherTyping.value = typing;
       } on ApiException {
         // Offline or server busy: the next tick tries again.
       } finally {

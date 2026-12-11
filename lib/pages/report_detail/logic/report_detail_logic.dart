@@ -17,6 +17,7 @@ class ReportDetailLogic extends GetxController {
   final ReportService _reports = Get.find<ReportService>();
   final TextEditingController draft = TextEditingController();
   Timer? _live;
+  DateTime _lastTypingPing = DateTime(2000);
 
   /// From the route /student/report/:id
   late final int? reportId = int.tryParse(Get.parameters['id'] ?? '');
@@ -28,9 +29,15 @@ class ReportDetailLogic extends GetxController {
   void onInit() {
     super.onInit();
     load();
+    draft.addListener(_pingTyping);
     final int? id = reportId;
     if (id != null) {
-      _live = _reports.watchMessages(id, state.messages, paused: () => state.isLoading.value || state.isSending.value);
+      _live = _reports.watchMessages(
+        id,
+        state.messages,
+        otherTyping: state.otherTyping,
+        paused: () => state.isLoading.value || state.isSending.value,
+      );
     }
   }
 
@@ -66,6 +73,16 @@ class ReportDetailLogic extends GetxController {
     }
   }
 
+  /// Tells the other side "typing", at most every 3 s while there is text.
+  void _pingTyping() {
+    final int? id = reportId;
+    if (id == null || draft.text.trim().isEmpty || !canWrite) return;
+    final DateTime now = DateTime.now();
+    if (now.difference(_lastTypingPing) < const Duration(seconds: 3)) return;
+    _lastTypingPing = now;
+    _reports.sendTyping(id);
+  }
+
   Future<void> send() async {
     final int? id = reportId;
     final String text = draft.text.trim();
@@ -75,6 +92,7 @@ class ReportDetailLogic extends GetxController {
     try {
       await _reports.sendMessage(id, text);
       draft.clear();
+      _lastTypingPing = DateTime(2000);
       state.messages.assignAll(await _reports.messages(id));
     } on ApiException catch (e) {
       state.sendError.value = e.message;
