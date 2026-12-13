@@ -10,6 +10,7 @@ import '../../../app/widget/hearme_art.dart';
 import '../logic/auth_logic.dart';
 import '../suite/auth_pages.dart';
 import 'login_widgets.dart';
+import 'password_sheet.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -33,6 +34,15 @@ class _LoginViewState extends State<LoginView> {
   Future<void> _go(Future<AppUser?> attempt) async {
     FocusScope.of(context).unfocus();
     final AppUser? user = await attempt;
+    if (user != null) AuthPages.goHome(user);
+  }
+
+  Future<void> _openPasswordSheet() async {
+    controller.openPasswordSheet();
+    final AppUser? user = await Get.bottomSheet<AppUser>(
+      PasswordSheet(email: _loginCtrl.text.trim()),
+      isScrollControlled: true,
+    );
     if (user != null) AuthPages.goHome(user);
   }
 
@@ -72,7 +82,8 @@ class _LoginViewState extends State<LoginView> {
                   const SizedBox(height: 14),
                   PillField(
                     controller: _loginCtrl,
-                    hint: 'Нэвтрэх нэр',
+                    hint: 'И-мэйл хаяг',
+                    keyboard: TextInputType.emailAddress,
                     icon: Icons.mail_outline_rounded,
                     autofill: AutofillHints.username,
                     action: TextInputAction.next,
@@ -101,7 +112,19 @@ class _LoginViewState extends State<LoginView> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Obx(() => RememberRow(value: controller.state.rememberLogin.value, onTap: controller.toggleRemember)),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Obx(
+                          () => RememberRow(
+                            value: controller.state.rememberLogin.value,
+                            onTap: controller.toggleRemember,
+                          ),
+                        ),
+                      ),
+                      TextButton(onPressed: _openPasswordSheet, child: const Text('Нууц үг тохируулах')),
+                    ],
+                  ),
                   Obx(() {
                     final String? error = controller.state.error.value;
                     if (error == null) return const SizedBox(height: 12);

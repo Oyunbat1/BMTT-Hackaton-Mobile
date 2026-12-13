@@ -30,8 +30,10 @@ class AuthService extends GetxService {
   }
 
   Future<AppUser> login(String login, String password) async {
-    final Map<String, dynamic> data =
-        await _api.post('/auth/login', <String, dynamic>{'login': login, 'password': password});
+    final Map<String, dynamic> data = await _api.post('/auth/login', <String, dynamic>{
+      'login': login,
+      'password': password,
+    });
     final AppUser me = AppUser.fromJson(data['user'] as Map<String, dynamic>);
     _api.token = data['token'] as String;
     user.value = me;
@@ -39,6 +41,13 @@ class AuthService extends GetxService {
     await _box.write('user', me.toJson());
     return me;
   }
+
+  /// Emails a 6-digit code for setting a password: first sign-in and "forgot password" are one flow.
+  Future<void> requestPasswordCode(String email) =>
+      _api.post('/auth/password/request', <String, dynamic>{'email': email});
+
+  Future<void> resetPassword(String email, String code, String password) =>
+      _api.post('/auth/password/reset', <String, dynamic>{'email': email, 'code': code, 'password': password});
 
   /// Confirms the saved token still works. Throws ApiException on network errors.
   Future<void> verify() => _api.get('/me');

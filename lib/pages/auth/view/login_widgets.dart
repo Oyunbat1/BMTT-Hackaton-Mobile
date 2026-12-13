@@ -13,6 +13,7 @@ class PillField extends StatelessWidget {
     this.obscure = false,
     this.suffix,
     this.onSubmitted,
+    this.keyboard,
   });
 
   final TextEditingController controller;
@@ -23,6 +24,7 @@ class PillField extends StatelessWidget {
   final bool obscure;
   final Widget? suffix;
   final VoidCallback? onSubmitted;
+  final TextInputType? keyboard;
 
   OutlineInputBorder _border(Color color) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(22),
@@ -37,6 +39,7 @@ class PillField extends StatelessWidget {
       child: TextField(
         controller: controller,
         obscureText: obscure,
+        keyboardType: keyboard,
         autocorrect: false,
         textInputAction: action,
         autofillHints: <String>[autofill],
@@ -73,7 +76,7 @@ class RememberRow extends StatelessWidget {
           GestureDetector(
             onTap: onTap,
             child: const Text(
-              'Нэвтрэх нэр санах',
+              'И-мэйл санах',
               style: TextStyle(color: Color(0xFF475569), fontSize: 13.5, fontWeight: FontWeight.w500),
             ),
           ),
