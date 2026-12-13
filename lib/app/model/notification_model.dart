@@ -26,7 +26,7 @@ class AppNotification {
     senderRole: json['senderRole'] as String?,
     reportId: json['reportId'] as int,
     refCode: json['refCode'] as String,
-    category: json['category'] as String,
+    category: json['category'] as String? ?? 'sos',
     at: parseApiDate(json['at']) ?? DateTime.now(),
   );
 

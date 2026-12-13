@@ -27,6 +27,9 @@ class StaffInboxLogic extends GetxController {
       state.reports.assignAll(await _reports.list());
     } on ApiException catch (e) {
       state.error.value = e.message;
+    } on TypeError {
+      // The server sent a field this version does not understand: say so instead of loading forever.
+      state.error.value = 'Мэдээллийг уншиж чадсангүй. Аппаа шинэчилнэ үү.';
     } finally {
       state.isLoading.value = false;
     }

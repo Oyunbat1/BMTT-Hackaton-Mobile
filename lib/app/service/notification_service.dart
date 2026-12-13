@@ -75,10 +75,14 @@ class NotificationService extends GetxService {
       error.value = null;
     } on ApiException catch (e) {
       error.value = e.message;
+    } on TypeError {
+      error.value = unreadable; // a field the app did not expect: show it, do not crash
     } finally {
       isLoading.value = false;
     }
   }
+
+  static const String unreadable = 'Мэдээллийг уншиж чадсангүй. Аппаа шинэчилнэ үү.';
 
   void markRead(AppNotification n) => _markKeys(<String>[n.key]);
 

@@ -29,8 +29,9 @@ class Report {
       studentName: student?['name'] as String?,
       schoolName: school['name'] as String? ?? '',
       isAnonymous: json['isAnonymous'] as bool? ?? false,
-      category: json['category'] as String,
-      severity: json['severity'] as String,
+      // Null on SOS alerts made from the web dashboard (older API versions sent it as is).
+      category: json['category'] as String? ?? 'sos',
+      severity: json['severity'] as String? ?? 'medium',
       description: json['description'] as String?,
       preview: json['preview'] as String?,
       location: json['location'] as String?,
@@ -100,6 +101,15 @@ class Report {
     'sexual': 'Бэлгийн',
     'social': 'Гадуурхалт',
     'other': 'Бусад',
+    // Categories of the web dashboard's form (heybro-dash/lib/constants.js).
+    'sos': 'Яаралтай дохио',
+    'talk': 'Ярилцах хүсэлт',
+    'advice': 'Зөвлөгөө авах',
+    'need_help': 'Тусламж хэрэгтэй',
+    'unsure': 'Тодорхойгүй',
+    'bullying': 'Дээрэлхэлт, дарамт',
+    'mistreatment': 'Зүй бус харилцаа',
+    'school_safety': 'Орчны аюулгүй байдал',
   };
 }
 
