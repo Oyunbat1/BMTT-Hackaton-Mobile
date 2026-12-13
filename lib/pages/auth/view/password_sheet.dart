@@ -1,8 +1,11 @@
+import 'dart:ui' show FlutterView;
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../app/model/user_model.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widget/form_error.dart';
 import '../logic/auth_logic.dart';
 import 'login_widgets.dart';
 
@@ -44,8 +47,22 @@ class _PasswordSheetState extends State<PasswordSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final MediaQueryData mq = MediaQuery.of(context);
+    final double keyboard = mq.viewInsets.bottom;
+    final bool typing = keyboard > 0;
+    // GetX already lifts the sheet above the keyboard and strips the status-bar inset from this
+    // context, so the real top inset comes from the window itself.
+    final FlutterView window = View.of(context);
+    final double statusBar = window.padding.top / window.devicePixelRatio;
+    // Keyboard open: the sheet fills the space between the status bar and the keyboard and the
+    // form is centred in it. Closed: a calm 55 % high sheet with the form in its middle.
+    const double chrome = 12 + 24 + 8; // sheet padding + gap under the status bar
+    final double bodyHeight = typing
+        ? (mq.size.height - keyboard - statusBar - chrome).clamp(0, double.infinity)
+        : mq.size.height * 0.55;
     return Container(
-      padding: EdgeInsets.fromLTRB(24, 12, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
+      margin: EdgeInsets.only(top: statusBar + 8),
+      padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
       decoration: const BoxDecoration(
         color: AppColors.background,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -56,11 +73,10 @@ class _PasswordSheetState extends State<PasswordSheet> {
           final bool sent = controller.state.codeSent.value;
           final bool busy = controller.state.resetBusy.value;
           final String? error = controller.state.resetError.value;
-          // Scrolls when the keyboard leaves too little room (small phones, second step).
-          // Tall enough that the fields sit in the middle of the sheet, not pressed to the top.
+          // Scrolls only when even the compact form does not fit (very small phones).
           return SingleChildScrollView(
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: MediaQuery.sizeOf(context).height * 0.55),
+              constraints: BoxConstraints(minHeight: bodyHeight),
               child: IntrinsicHeight(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -73,24 +89,25 @@ class _PasswordSheetState extends State<PasswordSheet> {
                         decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2)),
                       ),
                     ),
-                    const SizedBox(height: 28),
-                    Center(
-                      child: Container(
-                        width: 64,
-                        height: 64,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: AppColors.helpSurface,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Icon(
-                          sent ? Icons.mark_email_read_outlined : Icons.lock_reset_rounded,
-                          color: AppColors.primary,
-                          size: 30,
+                    SizedBox(height: typing ? 12 : 28),
+                    if (!typing)
+                      Center(
+                        child: Container(
+                          width: 64,
+                          height: 64,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: AppColors.helpSurface,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Icon(
+                            sent ? Icons.mark_email_read_outlined : Icons.lock_reset_rounded,
+                            color: AppColors.primary,
+                            size: 30,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 14),
+                    if (!typing) const SizedBox(height: 14),
                     Text(
                       sent ? 'Кодоо оруулна уу' : 'Нууц үг мартсан',
                       textAlign: TextAlign.center,
@@ -145,6 +162,7 @@ class _PasswordSheetState extends State<PasswordSheet> {
                       PillField(
                         controller: _codeCtrl,
                         hint: '6 оронтой код',
+                        code: true,
                         icon: Icons.pin_outlined,
                         autofill: AutofillHints.oneTimeCode,
                         keyboard: TextInputType.number,
@@ -161,15 +179,7 @@ class _PasswordSheetState extends State<PasswordSheet> {
                         onSubmitted: _save,
                       ),
                     ],
-                    if (error != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 12),
-                        child: Text(
-                          error,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: AppColors.sosText, fontWeight: FontWeight.w600),
-                        ),
-                      ),
+                    if (error != null) Padding(padding: const EdgeInsets.only(top: 12), child: FormError(error)),
                     const SizedBox(height: 16),
                     GradientButton(
                       label: sent ? 'Нууц үг хадгалах' : 'Код авах',

@@ -13,6 +13,10 @@ abstract class AppColors {
   static const Color hint = Color(0xFF94A3B8);
   static const Color border = Color(0xFFE9ECF2);
 
+  /// Form fields (WCAG 2.2): placeholder and icon 4.76:1 on white (1.4.3), outline 3.1:1 (1.4.11).
+  static const Color fieldHint = Color(0xFF64748B);
+  static const Color fieldBorder = Color(0xFF848FA1);
+
   static const Color sos = Color(0xFFC93C2D);
   static const Color sosText = Color(0xFFB42318);
   static const Color sosSurface = Color(0xFFFFE4E2);
@@ -31,7 +35,8 @@ abstract class AppColors {
   static const Color staffArrow = Color(0xFF5B3CC4);
 
   static const LinearGradient button = LinearGradient(
-    colors: <Color>[Color(0xFF315FC7), Color(0xFF4C78EA), Color(0xFF6B66FF)],
+    // Every stop keeps white label text at 4.5:1 or more (WCAG 1.4.3).
+    colors: <Color>[Color(0xFF315FC7), Color(0xFF4468DB), Color(0xFF5F5AF5)],
   );
 }
 

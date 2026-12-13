@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../app/theme/app_theme.dart';
 
@@ -14,6 +15,8 @@ class PillField extends StatelessWidget {
     this.suffix,
     this.onSubmitted,
     this.keyboard,
+    this.invalid = false,
+    this.code = false,
   });
 
   final TextEditingController controller;
@@ -26,9 +29,15 @@ class PillField extends StatelessWidget {
   final VoidCallback? onSubmitted;
   final TextInputType? keyboard;
 
-  OutlineInputBorder _border(Color color) => OutlineInputBorder(
+  /// Red outline while the form shows an error about this field (paired with the error text, never colour alone).
+  final bool invalid;
+
+  /// One-time code: digits only, centred and spaced, no icon.
+  final bool code;
+
+  OutlineInputBorder _border(Color color, [double width = 1]) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(22),
-    borderSide: BorderSide(color: color),
+    borderSide: BorderSide(color: color, width: width),
   );
 
   @override
@@ -44,17 +53,25 @@ class PillField extends StatelessWidget {
         textInputAction: action,
         autofillHints: <String>[autofill],
         onSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
-        style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500),
+        // A tap anywhere outside the field closes the keyboard.
+        onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+        textAlign: code ? TextAlign.center : TextAlign.start,
+        maxLength: code ? 6 : null,
+        inputFormatters: code ? <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly] : null,
+        style: code
+            ? const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: 10)
+            : const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(color: AppColors.hint, fontSize: 14.5),
-          prefixIcon: Icon(icon, size: 19, color: AppColors.hint),
+          hintStyle: const TextStyle(color: AppColors.fieldHint, fontSize: 14.5, letterSpacing: 0),
+          prefixIcon: code ? null : Icon(icon, size: 19, color: invalid ? AppColors.sosText : AppColors.fieldHint),
           suffixIcon: suffix,
+          counterText: '',
           filled: true,
           fillColor: Colors.white,
-          contentPadding: const EdgeInsets.symmetric(vertical: 16),
-          enabledBorder: _border(AppColors.border),
-          focusedBorder: _border(AppColors.primaryLight),
+          contentPadding: EdgeInsets.symmetric(vertical: 16, horizontal: code ? 16 : 0),
+          enabledBorder: invalid ? _border(AppColors.sosText, 1.5) : _border(AppColors.fieldBorder),
+          focusedBorder: _border(invalid ? AppColors.sosText : AppColors.primary, 2),
         ),
       ),
     );

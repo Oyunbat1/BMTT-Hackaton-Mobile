@@ -6,6 +6,7 @@ import '../../../app/model/user_model.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widget/app_feedback.dart';
 import '../../../app/widget/emergency_call_bar.dart';
+import '../../../app/widget/form_error.dart';
 import '../../../app/widget/hearme_art.dart';
 import '../logic/auth_logic.dart';
 import '../suite/auth_pages.dart';
@@ -24,6 +25,15 @@ class _LoginViewState extends State<LoginView> {
   final AuthLogic controller = Get.find<AuthLogic>();
   late final TextEditingController _loginCtrl = TextEditingController(text: controller.rememberedLogin);
   final TextEditingController _passCtrl = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    // The error and red outline go away as soon as the user starts fixing the input.
+    void clear() => controller.state.error.value = null;
+    _loginCtrl.addListener(clear);
+    _passCtrl.addListener(clear);
+  }
 
   @override
   void dispose() {
@@ -90,18 +100,25 @@ class _LoginViewState extends State<LoginView> {
                   const SizedBox(height: 6),
                   const _Greeting(),
                   const SizedBox(height: 14),
-                  PillField(
-                    controller: _loginCtrl,
-                    hint: 'И-мэйл хаяг',
-                    keyboard: TextInputType.emailAddress,
-                    icon: Icons.mail_outline_rounded,
-                    autofill: AutofillHints.username,
-                    action: TextInputAction.next,
+                  Obx(
+                    () => PillField(
+                      controller: _loginCtrl,
+                      invalid: controller.state.error.value != null && _loginCtrl.text.trim().isEmpty,
+                      hint: 'И-мэйл хаяг',
+                      keyboard: TextInputType.emailAddress,
+                      icon: Icons.mail_outline_rounded,
+                      autofill: AutofillHints.username,
+                      action: TextInputAction.next,
+                    ),
                   ),
                   const SizedBox(height: 10),
                   Obx(
                     () => PillField(
                       controller: _passCtrl,
+                      // An empty email is the email's fault; anything else is about the password.
+                      invalid:
+                          controller.state.error.value != null &&
+                          (_loginCtrl.text.trim().isNotEmpty || _passCtrl.text.isEmpty),
                       hint: 'Нууц үг',
                       icon: Icons.lock_outline_rounded,
                       autofill: AutofillHints.password,
@@ -111,7 +128,7 @@ class _LoginViewState extends State<LoginView> {
                       suffix: IconButton(
                         onPressed: controller.togglePassword,
                         tooltip: controller.state.obscurePassword.value ? 'Нууц үг харуулах' : 'Нууц үг нуух',
-                        color: AppColors.hint,
+                        color: AppColors.fieldHint,
                         icon: Icon(
                           controller.state.obscurePassword.value
                               ? Icons.visibility_outlined
@@ -138,14 +155,7 @@ class _LoginViewState extends State<LoginView> {
                   Obx(() {
                     final String? error = controller.state.error.value;
                     if (error == null) return const SizedBox(height: 12);
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Text(
-                        error,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: AppColors.sosText, fontWeight: FontWeight.w600),
-                      ),
-                    );
+                    return Padding(padding: const EdgeInsets.fromLTRB(0, 4, 0, 14), child: FormError(error));
                   }),
                   Obx(
                     () => GradientButton(label: 'Нэвтрэх', busy: controller.state.isLoading.value, onPressed: _submit),
@@ -157,11 +167,14 @@ class _LoginViewState extends State<LoginView> {
                       padding: const EdgeInsets.only(top: 10),
                       child: OutlinedButton.icon(
                         onPressed: controller.state.isLoading.value ? null : () => _go(controller.biometricLogin()),
-                        icon: Icon(face ? Icons.face_retouching_natural_rounded : Icons.fingerprint_rounded),
+                        icon: Icon(face ? Icons.face_rounded : Icons.fingerprint_rounded, size: 22),
                         label: Text('${controller.bio.label}-аар нэвтрэх'),
                         style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(48),
+                          minimumSize: const Size.fromHeight(50),
                           shape: const StadiumBorder(),
+                          foregroundColor: AppColors.primary,
+                          side: const BorderSide(color: AppColors.fieldBorder),
+                          textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                         ),
                       ),
                     );
@@ -170,13 +183,13 @@ class _LoginViewState extends State<LoginView> {
                     const SizedBox(height: 12),
                     DemoLoginCard(onSelect: (String account) => _go(controller.demoLogin(account))),
                   ],
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 18),
                   const Text(
                     'Хүүхдийн утас, цагдаа руу залгах бол доорхи товчыг дарна уу.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 12),
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.35),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 10),
                   const EmergencyCallBar(),
                 ],
               ),
