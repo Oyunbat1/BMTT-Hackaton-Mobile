@@ -7,6 +7,7 @@ import '../../../app/model/report_model.dart';
 import '../../../app/service/api_client.dart';
 import '../../../app/service/notification_service.dart';
 import '../../../app/service/report_service.dart';
+import '../../../app/widget/chat_scroll.dart';
 import '../state/staff_report_state.dart';
 
 /// One report as school, BEG or Ministry staff see it. The server decides what each may do
@@ -19,6 +20,7 @@ class StaffReportLogic extends GetxController {
   final ReportService _reports = Get.find<ReportService>();
   final TextEditingController draft = TextEditingController();
   Timer? _live;
+  late final ChatScroll scroll = ChatScroll(state.messages, state.otherTyping);
   DateTime _lastTypingPing = DateTime(2000);
 
   /// From the route /staff/report/:id
@@ -47,6 +49,7 @@ class StaffReportLogic extends GetxController {
   @override
   void onClose() {
     _live?.cancel();
+    scroll.dispose();
     draft.dispose();
     super.onClose();
   }
@@ -97,6 +100,7 @@ class StaffReportLogic extends GetxController {
       draft.clear();
       _lastTypingPing = DateTime(2000);
       state.messages.assignAll(await _reports.messages(id));
+      scroll.toBottom();
     } on ApiException catch (e) {
       state.sendError.value = e.message;
     } finally {

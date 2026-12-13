@@ -5,14 +5,21 @@ import '../../../app/config/app_config.dart';
 import '../../../app/model/user_model.dart';
 import '../../../app/service/api_client.dart';
 import '../../../app/service/auth_service.dart';
+import '../../../app/service/biometric_service.dart';
 import '../state/auth_state.dart';
 
 class AuthLogic extends GetxController {
   static const String _rememberKey = 'rememberedLogin';
+  static const String biometricDeclinedKey = 'biometricDeclined';
 
   final AuthState state = AuthState();
   final AuthService _auth = Get.find<AuthService>();
   final GetStorage _box = GetStorage();
+  final BiometricService bio = Get.find<BiometricService>();
+
+  /// Login and password of the last successful typed sign-in, kept in memory only until the
+  /// user answers the "use Face ID?" question.
+  (String, String)? _typed;
 
   /// Only the login name is remembered, never the password.
   String get rememberedLogin => _box.read<String>(_rememberKey) ?? '';
@@ -31,6 +38,7 @@ class AuthLogic extends GetxController {
     }
     final AppUser? user = await _signIn(login.trim(), password);
     if (user != null) {
+      await _typedSignIn(login.trim(), password);
       if (state.rememberLogin.value) {
         await _box.write(_rememberKey, login.trim());
       } else {
@@ -76,8 +84,52 @@ class AuthLogic extends GetxController {
       if (password.length < 8) throw ApiException('Нууц үг дор хаяж 8 тэмдэгт байна');
       await _auth.resetPassword(email.trim(), code.trim(), password);
       user = await _auth.login(email.trim(), password);
+      await _typedSignIn(email.trim(), password);
     });
     return user;
+  }
+
+  /// Keeps saved biometric credentials in step with a password the user just typed.
+  Future<void> _typedSignIn(String login, String password) async {
+    _typed = (login, password);
+    if (bio.enabled.value) await bio.save(login, password);
+  }
+
+  /// After a typed sign-in: ask once whether to use Face ID / fingerprint next time.
+  bool get shouldOfferBiometric =>
+      _typed != null && bio.available && !bio.enabled.value && !(_box.read<bool>(biometricDeclinedKey) ?? false);
+
+  Future<void> answerBiometric(bool yes) async {
+    final (String, String)? typed = _typed;
+    _typed = null;
+    if (yes && typed != null) {
+      await bio.save(typed.$1, typed.$2);
+    } else {
+      await _box.write(biometricDeclinedKey, true);
+    }
+  }
+
+  /// Face ID / fingerprint, then sign in with the saved login. Null when cancelled or failed.
+  Future<AppUser?> biometricLogin() async {
+    if (state.isLoading.value || !bio.enabled.value) return null;
+    final (String, String)? saved = await bio.unlock();
+    if (saved == null) return null;
+    state.isLoading.value = true;
+    state.error.value = null;
+    try {
+      return await _auth.login(saved.$1, saved.$2);
+    } on ApiException catch (e) {
+      if (e.status == 401) {
+        // The password was changed elsewhere: forget it so the button stops failing.
+        await bio.clear();
+        state.error.value = 'Нууц үг өөрчлөгдсөн байна. Нууц үгээрээ нэвтэрнэ үү.';
+      } else {
+        state.error.value = e.message;
+      }
+      return null;
+    } finally {
+      state.isLoading.value = false;
+    }
   }
 
   Future<void> _reset(Future<void> Function() step) async {

@@ -3,11 +3,11 @@ import 'package:get/get.dart';
 
 import '../../../app/model/user_model.dart';
 import '../../../app/theme/app_theme.dart';
-import '../../../app/widget/app_feedback.dart';
 import '../../../app/widget/logout_dialog.dart';
 import '../../../app/widget/page_title_bar.dart';
 import '../logic/settings_logic.dart';
 import '../suite/settings_pages.dart';
+import 'settings_sheets.dart';
 
 class SettingsView extends GetView<SettingsLogic> {
   const SettingsView({super.key});
@@ -21,23 +21,30 @@ class SettingsView extends GetView<SettingsLogic> {
   @override
   Widget build(BuildContext context) {
     final AppUser? user = controller.user;
-    final List<_Tile> tiles = <_Tile>[
-      _Tile(Icons.person_outline_rounded, 'Миний бүртгэл', user?.name ?? '', () => AppFeedback.soon('Миний бүртгэл')),
+    // A function so the Obx below rebuilds it when the biometric switch changes.
+    List<_Tile> tiles() => <_Tile>[
+      _Tile(
+        Icons.person_outline_rounded,
+        'Миний бүртгэл',
+        user?.name ?? '',
+        () => SettingsSheets.account(user, controller.profile()),
+      ),
       if (user?.isStudent ?? false)
         _Tile(
           Icons.gpp_maybe_outlined,
           'Яаралтай тусламжийн товч',
           '5 секунд',
-          () => AppFeedback.soon('Яаралтай тусламжийн товч'),
+          SettingsSheets.emergencyButton,
           danger: true,
         ),
-      _Tile(Icons.dark_mode_outlined, 'Бараан горим', 'Унтраалттай', () => AppFeedback.soon('Бараан горим')),
-      _Tile(
-        Icons.shield_outlined,
-        'Нууцлал ба мэдээлэл',
-        'Аюулгүй байдлын тайлбар',
-        () => AppFeedback.soon('Нууцлал ба мэдээлэл'),
-      ),
+      if (controller.bio.available)
+        _Tile(
+          Icons.fingerprint_rounded,
+          '${controller.bio.label}-аар нэвтрэх',
+          controller.bio.enabled.value ? 'Асаалттай' : 'Унтраалттай',
+          controller.toggleBiometric,
+        ),
+      _Tile(Icons.shield_outlined, 'Нууцлал ба мэдээлэл', 'Аюулгүй байдлын тайлбар', SettingsSheets.privacy),
       _Tile(Icons.logout_rounded, 'Гарах', 'Системээс гарах', () => _confirmLogout(context)),
     ];
 
@@ -72,7 +79,7 @@ class SettingsView extends GetView<SettingsLogic> {
           const SizedBox(height: 14),
           Obx(() {
             final String q = controller.state.query.value;
-            final List<_Tile> shown = tiles
+            final List<_Tile> shown = tiles()
                 .where((_Tile t) => '${t.title} ${t.subtitle}'.toLowerCase().contains(q))
                 .toList();
             return LayoutBuilder(

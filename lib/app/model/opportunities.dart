@@ -136,6 +136,7 @@ class Program {
       formatLabel = j['formatLabel'] as String,
       location = j['locationOrOnline'] as String,
       deadline = j['registrationDeadline'] as String,
+      closesAt = _deadline(j['registrationDeadline'] as String),
       howToRegister = _strings(j['howToRegister']),
       contactHint = j['contactHint'] as String,
       summary = j['summary'] as String;
@@ -145,6 +146,18 @@ class Program {
   final String feeLabel, organizer, scheduleLabel, formatLabel, location, deadline;
   final List<String> howToRegister;
   final String contactHint, summary;
+
+  /// Registration close time read from "2026 оны 12-р сарын 12-ны 18:00 хүртэл"; null if unreadable.
+  final DateTime? closesAt;
+
+  bool get isOpen => closesAt == null || DateTime.now().isBefore(closesAt!);
+
+  static DateTime? _deadline(String text) {
+    final RegExpMatch? m = RegExp(r'(\d{4}) оны (\d+)-р сарын (\d+)-\S+ (\d+):(\d+)').firstMatch(text);
+    if (m == null) return null;
+    final List<int> n = <int>[for (int i = 1; i <= 5; i++) int.parse(m.group(i)!)];
+    return DateTime(n[0], n[1], n[2], n[3], n[4]);
+  }
 }
 
 typedef QuizOption = ({String letter, String text, String tag});
@@ -214,7 +227,8 @@ class Opportunities {
   final QuizSet studentQuiz, teacherQuiz;
 
   List<Exercise> exercisesFor(String role) => exercises.where((Exercise e) => _serves(e.targetRole, role)).toList();
-  List<Program> programsFor(String role) => programs.where((Program p) => _serves(p.audienceRole, role)).toList();
+  List<Program> programsFor(String role) =>
+      programs.where((Program p) => p.isOpen && _serves(p.audienceRole, role)).toList();
   List<Place> placesFor(String role) => places.where((Place p) => _serves(p.audienceRole, role)).toList();
 
   static Future<Opportunities>? _loading;

@@ -62,6 +62,7 @@ class ReportDetailView extends GetView<ReportDetailLogic> {
           child: RefreshIndicator(
             onRefresh: controller.load,
             child: ListView(
+              controller: controller.scroll.controller,
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               children: <Widget>[

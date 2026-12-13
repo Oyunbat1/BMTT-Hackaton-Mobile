@@ -25,6 +25,15 @@ class _LoginViewState extends State<LoginView> {
   final TextEditingController _passCtrl = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    // Saved Face ID / fingerprint login: ask straight away, the typed form stays as the fallback.
+    if (controller.bio.enabled.value) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _go(controller.biometricLogin()));
+    }
+  }
+
+  @override
   void dispose() {
     _loginCtrl.dispose();
     _passCtrl.dispose();
@@ -34,7 +43,26 @@ class _LoginViewState extends State<LoginView> {
   Future<void> _go(Future<AppUser?> attempt) async {
     FocusScope.of(context).unfocus();
     final AppUser? user = await attempt;
-    if (user != null) AuthPages.goHome(user);
+    if (user != null) await _home(user);
+  }
+
+  Future<void> _home(AppUser user) async {
+    if (controller.shouldOfferBiometric) {
+      final String label = controller.bio.label;
+      final bool? yes = await Get.dialog<bool>(
+        AlertDialog(
+          title: Text('$label-аар нэвтрэх үү?'),
+          content: Text('Дараагийн удаа и-мэйл, нууц үг бичилгүй $label-аар шууд нэвтэрнэ.'),
+          actions: <Widget>[
+            TextButton(onPressed: () => Get.back<bool>(result: false), child: const Text('Үгүй')),
+            FilledButton(onPressed: () => Get.back<bool>(result: true), child: const Text('Тийм')),
+          ],
+        ),
+        barrierDismissible: false,
+      );
+      await controller.answerBiometric(yes ?? false);
+    }
+    AuthPages.goHome(user);
   }
 
   Future<void> _openPasswordSheet() async {
@@ -43,7 +71,7 @@ class _LoginViewState extends State<LoginView> {
       PasswordSheet(email: _loginCtrl.text.trim()),
       isScrollControlled: true,
     );
-    if (user != null) AuthPages.goHome(user);
+    if (user != null) await _home(user);
   }
 
   void _submit() => _go(controller.login(_loginCtrl.text, _passCtrl.text));
@@ -140,6 +168,22 @@ class _LoginViewState extends State<LoginView> {
                   Obx(
                     () => GradientButton(label: 'Нэвтрэх', busy: controller.state.isLoading.value, onPressed: _submit),
                   ),
+                  Obx(() {
+                    if (!controller.bio.enabled.value) return const SizedBox.shrink();
+                    final bool face = controller.bio.label == 'Face ID';
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: OutlinedButton.icon(
+                        onPressed: controller.state.isLoading.value ? null : () => _go(controller.biometricLogin()),
+                        icon: Icon(face ? Icons.face_retouching_natural_rounded : Icons.fingerprint_rounded),
+                        label: Text('${controller.bio.label}-аар нэвтрэх'),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                          shape: const StadiumBorder(),
+                        ),
+                      ),
+                    );
+                  }),
                   if (AppConfig.demoLogin) ...<Widget>[
                     const SizedBox(height: 12),
                     DemoLoginCard(onSelect: (String account) => _go(controller.demoLogin(account))),

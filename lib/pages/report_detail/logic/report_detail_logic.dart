@@ -7,6 +7,7 @@ import '../../../app/model/report_model.dart';
 import '../../../app/service/api_client.dart';
 import '../../../app/service/notification_service.dart';
 import '../../../app/service/report_service.dart';
+import '../../../app/widget/chat_scroll.dart';
 import '../state/report_detail_state.dart';
 
 class ReportDetailLogic extends GetxController {
@@ -17,6 +18,7 @@ class ReportDetailLogic extends GetxController {
   final ReportService _reports = Get.find<ReportService>();
   final TextEditingController draft = TextEditingController();
   Timer? _live;
+  late final ChatScroll scroll = ChatScroll(state.messages, state.otherTyping);
   DateTime _lastTypingPing = DateTime(2000);
 
   /// From the route /student/report/:id
@@ -44,6 +46,7 @@ class ReportDetailLogic extends GetxController {
   @override
   void onClose() {
     _live?.cancel();
+    scroll.dispose();
     draft.dispose();
     super.onClose();
   }
@@ -94,6 +97,7 @@ class ReportDetailLogic extends GetxController {
       draft.clear();
       _lastTypingPing = DateTime(2000);
       state.messages.assignAll(await _reports.messages(id));
+      scroll.toBottom();
     } on ApiException catch (e) {
       state.sendError.value = e.message;
     } finally {
