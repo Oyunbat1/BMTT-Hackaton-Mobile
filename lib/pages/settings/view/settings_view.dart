@@ -5,6 +5,7 @@ import '../../../app/model/user_model.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widget/logout_dialog.dart';
 import '../../../app/widget/page_title_bar.dart';
+import '../../../app/widget/user_avatar.dart';
 import '../logic/settings_logic.dart';
 import '../suite/settings_pages.dart';
 import 'settings_sheets.dart';
@@ -27,7 +28,8 @@ class SettingsView extends GetView<SettingsLogic> {
         Icons.person_outline_rounded,
         'Миний бүртгэл',
         user?.name ?? '',
-        () => SettingsSheets.account(user, controller.profile()),
+        () => SettingsSheets.account(controller),
+        leading: UserAvatar(name: user?.name ?? '', version: controller.state.avatarAt.value, size: 42),
       ),
       if (user?.isStudent ?? false)
         _Tile(
@@ -39,7 +41,7 @@ class SettingsView extends GetView<SettingsLogic> {
         ),
       if (controller.bio.available)
         _Tile(
-          Icons.fingerprint_rounded,
+          controller.bio.label == 'Face ID' ? Icons.face_rounded : Icons.fingerprint_rounded,
           '${controller.bio.label}-аар нэвтрэх',
           controller.bio.enabled.value ? 'Асаалттай' : 'Унтраалттай',
           controller.toggleBiometric,
@@ -98,13 +100,16 @@ class SettingsView extends GetView<SettingsLogic> {
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile(this.icon, this.title, this.subtitle, this.onTap, {this.danger = false});
+  const _Tile(this.icon, this.title, this.subtitle, this.onTap, {this.danger = false, this.leading});
 
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
   final bool danger;
+
+  /// Replaces the icon tile (the profile photo on "Миний бүртгэл").
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -129,15 +134,16 @@ class _Tile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: danger ? AppColors.sosSurface : const Color(0xFFE6EEFF),
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                    child: Icon(icon, color: danger ? AppColors.sos : AppColors.primary, size: 21),
-                  ),
+                  leading ??
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: danger ? AppColors.sosSurface : const Color(0xFFE6EEFF),
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: Icon(icon, color: danger ? AppColors.sos : AppColors.primary, size: 21),
+                      ),
                   const SizedBox(height: 22),
                   Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, height: 1.3)),
                   const SizedBox(height: 3),

@@ -22,10 +22,27 @@ abstract class AppFeedback {
       dot < 0 ? '' : message.substring(dot + 2),
       snackPosition: SnackPosition.TOP,
       margin: const EdgeInsets.all(12),
+      messageText: dot < 0 ? const SizedBox.shrink() : null,
       backgroundColor: const Color(0xFFFFE4E2),
       colorText: const Color(0xFFB42318),
       icon: const Icon(Icons.error_outline_rounded, color: Color(0xFFB42318)),
       duration: const Duration(seconds: 4),
+    );
+  }
+
+  /// Success toast at the top, same shape as [error].
+  static void success(String title, [String message = '']) {
+    Get.closeAllSnackbars();
+    Get.snackbar(
+      title,
+      message,
+      snackPosition: SnackPosition.TOP,
+      margin: const EdgeInsets.all(12),
+      messageText: message.isEmpty ? const SizedBox.shrink() : null,
+      backgroundColor: const Color(0xFFDFF3E7),
+      colorText: const Color(0xFF14532D),
+      icon: const Icon(Icons.check_circle_outline_rounded, color: Color(0xFF15803D)),
+      duration: const Duration(seconds: 3),
     );
   }
 

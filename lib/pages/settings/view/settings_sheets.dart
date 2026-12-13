@@ -1,32 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../app/model/user_model.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widget/user_avatar.dart';
+import '../logic/settings_logic.dart';
 
 /// Bottom sheets opened from the Settings tiles.
 abstract class SettingsSheets {
-  static Future<void> account(AppUser? user, Future<Map<String, dynamic>?> profile) => _show(
-    'Миний бүртгэл',
-    FutureBuilder<Map<String, dynamic>?>(
-      future: profile,
-      builder: (BuildContext context, AsyncSnapshot<Map<String, dynamic>?> snap) {
-        final Map<String, dynamic>? p = snap.data;
-        final String loading = snap.connectionState == ConnectionState.waiting ? '…' : '—';
-        String field(String key) => (p?[key] as String?) ?? loading;
-        return Column(
-          children: <Widget>[
-            _Row('Нэр', user?.name ?? '—'),
-            _Row('И-мэйл', field('login')),
-            _Row('Үүрэг', user?.role.label ?? '—'),
-            if (user?.role != UserRole.ministry) _Row('Сургууль', field('school')),
-            if (user?.isStudent ?? false) _Row('Анги', field('className')),
-            if (user?.role == UserRole.beg) _Row('Боловсролын газар', field('beg')),
-          ],
-        );
-      },
-    ),
-  );
+  static Future<void> account(SettingsLogic logic) => _show('Миний бүртгэл', _Account(logic));
 
   static Future<void> emergencyButton() => _show(
     'Яаралтай тусламжийн товч',
@@ -52,14 +35,16 @@ abstract class SettingsSheets {
   );
 
   static Future<void> _show(String title, Widget body) => Get.bottomSheet<void>(
-    SafeArea(
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
+    Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      // SafeArea inside the white sheet, so the home-indicator area stays white too.
+      child: SafeArea(
+        top: false,
         child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -126,6 +111,178 @@ class _Paragraphs extends StatelessWidget {
             child: Text(t, style: const TextStyle(fontSize: 14, height: 1.45)),
           ),
       ],
+    );
+  }
+}
+
+/// Photo, name and email on top (students can change the photo), then the account details.
+class _Account extends StatelessWidget {
+  const _Account(this.logic);
+
+  final SettingsLogic logic;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppUser? user = logic.user;
+    final bool student = user?.isStudent ?? false;
+    return Obx(() {
+      final Map<String, dynamic>? p = logic.state.profile.value;
+      final String missing = logic.state.profileLoading.value ? '…' : '—';
+      String field(String key) => (p?[key] as String?) ?? missing;
+      final bool busy = logic.state.avatarBusy.value;
+      final bool hasPhoto = logic.state.avatarAt.value != null;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Center(
+            child: Semantics(
+              button: student,
+              label: student ? 'Профайл зураг солих' : null,
+              child: GestureDetector(
+                onTap: student && !busy ? () => _photoMenu(logic, hasPhoto) : null,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: <Widget>[
+                    Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: const BoxDecoration(color: Color(0xFFE6EEFF), shape: BoxShape.circle),
+                      child: UserAvatar(name: user?.name ?? '', version: logic.state.avatarAt.value, size: 96),
+                    ),
+                    if (busy)
+                      const Positioned.fill(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(color: Color(0x66FFFFFF), shape: BoxShape.circle),
+                          child: Center(child: CircularProgressIndicator(strokeWidth: 3)),
+                        ),
+                      ),
+                    if (student)
+                      Positioned(
+                        right: -2,
+                        bottom: -2,
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 3),
+                          ),
+                          child: const Icon(Icons.photo_camera_rounded, color: Colors.white, size: 17),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            user?.name ?? '—',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            field('login'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 14),
+          ),
+          if (student) ...<Widget>[
+            const SizedBox(height: 10),
+            Center(
+              child: TextButton.icon(
+                onPressed: busy ? null : () => _photoMenu(logic, hasPhoto),
+                icon: const Icon(Icons.edit_rounded, size: 18),
+                label: Text(hasPhoto ? 'Зураг солих' : 'Зураг нэмэх'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  backgroundColor: const Color(0xFFEFF4FD),
+                  shape: const StadiumBorder(),
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                  textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          const Divider(height: 1, color: AppColors.border),
+          const SizedBox(height: 6),
+          _Row('Үүрэг', user?.role.label ?? '—'),
+          if (user?.role != UserRole.ministry) _Row('Сургууль', field('school')),
+          if (student) _Row('Анги', field('className')),
+          if (user?.role == UserRole.beg) _Row('Боловсролын газар', field('beg')),
+          if (student) ...<Widget>[
+            const SizedBox(height: 8),
+            const Text(
+              'Нэр, анги, сургуулийн мэдээлэл сургуулийн бүртгэлээс автоматаар ирнэ. Зөвхөн профайл зургаа өөрчилж болно.',
+              style: TextStyle(color: AppColors.textMuted, fontSize: 12.5, height: 1.45),
+            ),
+          ],
+        ],
+      );
+    });
+  }
+
+  static Future<void> _photoMenu(SettingsLogic logic, bool hasPhoto) async {
+    final ImageSource? source = await Get.bottomSheet<ImageSource>(
+      SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Material(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  _MenuItem(
+                    Icons.photo_camera_outlined,
+                    'Камераар авах',
+                    () => Get.back<ImageSource>(result: ImageSource.camera),
+                  ),
+                  _MenuItem(
+                    Icons.photo_library_outlined,
+                    'Зургийн сангаас сонгох',
+                    () => Get.back<ImageSource>(result: ImageSource.gallery),
+                  ),
+                  if (hasPhoto)
+                    _MenuItem(Icons.delete_outline_rounded, 'Зураг устгах', () {
+                      Get.back<ImageSource>();
+                      logic.removeAvatar();
+                    }, danger: true),
+                  _MenuItem(Icons.close_rounded, 'Болих', () => Get.back<ImageSource>()),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (source != null) await logic.pickAvatar(source);
+  }
+}
+
+class _MenuItem extends StatelessWidget {
+  const _MenuItem(this.icon, this.label, this.onTap, {this.danger = false});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color color = danger ? AppColors.sosText : AppColors.text;
+    return ListTile(
+      minTileHeight: 52,
+      leading: Icon(icon, color: danger ? AppColors.sosText : AppColors.primary),
+      title: Text(
+        label,
+        style: TextStyle(color: color, fontSize: 15, fontWeight: FontWeight.w600),
+      ),
+      onTap: onTap,
     );
   }
 }

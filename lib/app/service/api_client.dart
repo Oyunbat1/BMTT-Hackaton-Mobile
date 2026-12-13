@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:get/get.dart' show GetxService;
 
@@ -42,22 +44,39 @@ class ApiClient extends GetxService {
   void Function()? onUnauthorized;
 
   Future<Map<String, dynamic>> get(String path, {Map<String, dynamic>? query}) =>
-      _send(() => _dio.get<dynamic>(path, queryParameters: query));
+      _send(path, () => _dio.get<dynamic>(path, queryParameters: query));
 
   Future<Map<String, dynamic>> post(String path, [Object? body]) =>
-      _send(() => _dio.post<dynamic>(path, data: body));
+      _send(path, () => _dio.post<dynamic>(path, data: body));
 
   Future<Map<String, dynamic>> patch(String path, [Object? body]) =>
-      _send(() => _dio.patch<dynamic>(path, data: body));
+      _send(path, () => _dio.patch<dynamic>(path, data: body));
 
-  Future<Map<String, dynamic>> _send(Future<Response<dynamic>> Function() call) async {
+  Future<Map<String, dynamic>> delete(String path) => _send(path, () => _dio.delete<dynamic>(path));
+
+  /// Raw bytes as the body (profile photo upload).
+  Future<Map<String, dynamic>> postBytes(String path, Uint8List bytes, String contentType) => _send(
+    path,
+    () => _dio.post<dynamic>(
+      path,
+      data: Stream<List<int>>.value(bytes),
+      options: Options(contentType: contentType, headers: <String, dynamic>{Headers.contentLengthHeader: bytes.length}),
+    ),
+  );
+
+  /// Headers for loading a protected image with Image.network.
+  Map<String, String> get authHeaders =>
+      token == null ? <String, String>{} : <String, String>{'Authorization': 'Bearer $token'};
+
+  Future<Map<String, dynamic>> _send(String path, Future<Response<dynamic>> Function() call) async {
     try {
       final Response<dynamic> res = await call();
       return Map<String, dynamic>.from(res.data as Map<dynamic, dynamic>);
     } on DioException catch (e) {
       final int? status = e.response?.statusCode;
       final dynamic data = e.response?.data;
-      if (status == 401 && token != null) onUnauthorized?.call();
+      // A 401 from /auth/* is a wrong password (e.g. turning Face ID on), not an expired session.
+      if (status == 401 && token != null && !path.startsWith('/auth/')) onUnauthorized?.call();
       if (data is Map && data['error'] is String) {
         throw ApiException(data['error'] as String, status: status);
       }

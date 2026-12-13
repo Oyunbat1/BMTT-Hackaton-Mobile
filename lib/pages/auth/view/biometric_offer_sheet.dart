@@ -34,7 +34,7 @@ class BiometricOfferSheet extends StatelessWidget {
                 decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2)),
               ),
               const SizedBox(height: 28),
-              _ScanBadge(icon: _face ? Icons.face_rounded : Icons.fingerprint_rounded),
+              ScanBadge(icon: _face ? Icons.face_rounded : Icons.fingerprint_rounded),
               const SizedBox(height: 22),
               Text(
                 '$label-аар нэвтрэх',
@@ -71,8 +71,8 @@ class BiometricOfferSheet extends StatelessWidget {
 }
 
 /// Soft blue tile with Face ID-style corner brackets around the icon.
-class _ScanBadge extends StatelessWidget {
-  const _ScanBadge({required this.icon});
+class ScanBadge extends StatelessWidget {
+  const ScanBadge({super.key, required this.icon});
 
   final IconData icon;
 
