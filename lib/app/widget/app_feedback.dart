@@ -13,6 +13,22 @@ abstract class AppFeedback {
     );
   }
 
+  /// Error toast at the top. "Title. Body." server messages are split at the first full stop.
+  static void error(String message) {
+    final int dot = message.indexOf('. ');
+    Get.closeAllSnackbars();
+    Get.snackbar(
+      dot < 0 ? message : message.substring(0, dot),
+      dot < 0 ? '' : message.substring(dot + 2),
+      snackPosition: SnackPosition.TOP,
+      margin: const EdgeInsets.all(12),
+      backgroundColor: const Color(0xFFFFE4E2),
+      colorText: const Color(0xFFB42318),
+      icon: const Icon(Icons.error_outline_rounded, color: Color(0xFFB42318)),
+      duration: const Duration(seconds: 4),
+    );
+  }
+
   static Widget frame(Widget child) => Center(
     child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: child),
   );

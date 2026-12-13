@@ -6,6 +6,7 @@ import '../../../app/model/user_model.dart';
 import '../../../app/service/api_client.dart';
 import '../../../app/service/auth_service.dart';
 import '../../../app/service/biometric_service.dart';
+import '../../../app/widget/app_feedback.dart';
 import '../state/auth_state.dart';
 
 class AuthLogic extends GetxController {
@@ -57,7 +58,7 @@ class AuthLogic extends GetxController {
     try {
       return await _auth.login(login, password);
     } on ApiException catch (e) {
-      state.error.value = e.message;
+      _fail(e, state.error);
       return null;
     } finally {
       state.isLoading.value = false;
@@ -125,7 +126,7 @@ class AuthLogic extends GetxController {
         await bio.clear();
         state.error.value = 'Нууц үг өөрчлөгдсөн байна. Нууц үгээрээ нэвтэрнэ үү.';
       } else {
-        state.error.value = e.message;
+        _fail(e, state.error);
       }
       return null;
     } finally {
@@ -140,9 +141,19 @@ class AuthLogic extends GetxController {
     try {
       await step();
     } on ApiException catch (e) {
-      state.resetError.value = e.message;
+      _fail(e, state.resetError);
     } finally {
       state.resetBusy.value = false;
+    }
+  }
+
+  /// 404 = no account for this email: a toast. Anything else shows under the form.
+  void _fail(ApiException e, RxnString into) {
+    if (e.status == 404) {
+      into.value = null;
+      AppFeedback.error(e.message);
+    } else {
+      into.value = e.message;
     }
   }
 

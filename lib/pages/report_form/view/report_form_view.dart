@@ -202,7 +202,7 @@ class ReportFormView extends GetView<ReportFormLogic> {
         ),
         const SizedBox(height: 20),
         const Text(
-          'Яаралтай аюултай байвал шууд залга:',
+          'Хүүхдийн утас, цагдаа руу залгах бол доорхи товчыг дарна уу.',
           textAlign: TextAlign.center,
           style: TextStyle(color: AppColors.textMuted, fontSize: 12),
         ),
@@ -260,7 +260,7 @@ class ReportFormView extends GetView<ReportFormLogic> {
         ),
         const SizedBox(height: 20),
         const Text(
-          'Яаралтай аюултай байвал шууд залга:',
+          'Хүүхдийн утас, цагдаа руу залгах бол доорхи товчыг дарна уу.',
           textAlign: TextAlign.center,
           style: TextStyle(color: AppColors.textMuted, fontSize: 12),
         ),

@@ -88,11 +88,7 @@ class _LoginViewState extends State<LoginView> {
                   const SizedBox(height: 10),
                   Image.asset('assets/images/login_characters.png', height: 110, excludeFromSemantics: true),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Тавтай морилно уу!',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
-                  ),
+                  const _Greeting(),
                   const SizedBox(height: 14),
                   PillField(
                     controller: _loginCtrl,
@@ -136,7 +132,7 @@ class _LoginViewState extends State<LoginView> {
                           ),
                         ),
                       ),
-                      TextButton(onPressed: _openPasswordSheet, child: const Text('Нууц үг тохируулах')),
+                      TextButton(onPressed: _openPasswordSheet, child: const Text('Нууц үг мартсан')),
                     ],
                   ),
                   Obx(() {
@@ -176,7 +172,7 @@ class _LoginViewState extends State<LoginView> {
                   ],
                   const SizedBox(height: 12),
                   const Text(
-                    'Яаралтай аюултай байвал шууд залга:',
+                    'Хүүхдийн утас, цагдаа руу залгах бол доорхи товчыг дарна уу.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: AppColors.textMuted, fontSize: 12),
                   ),
@@ -187,6 +183,37 @@ class _LoginViewState extends State<LoginView> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "Hey Өглөөний мэнд Bro!" — the greeting follows the time of day. One line, shrinks on narrow phones.
+class _Greeting extends StatelessWidget {
+  const _Greeting();
+
+  static String get _part {
+    final int h = DateTime.now().hour;
+    if (h >= 5 && h < 12) return 'Өглөөний мэнд';
+    if (h >= 12 && h < 18) return 'Өдрийн мэнд';
+    return 'Оройн мэнд';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const TextStyle brand = TextStyle(color: AppColors.primary);
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text.rich(
+        TextSpan(
+          children: <TextSpan>[
+            const TextSpan(text: 'Hey ', style: brand),
+            TextSpan(text: _part),
+            const TextSpan(text: ' Bro!', style: brand),
+          ],
+        ),
+        maxLines: 1,
+        style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
       ),
     );
   }
