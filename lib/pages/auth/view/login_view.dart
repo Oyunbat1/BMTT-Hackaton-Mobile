@@ -9,6 +9,7 @@ import '../../../app/widget/emergency_call_bar.dart';
 import '../../../app/widget/hearme_art.dart';
 import '../logic/auth_logic.dart';
 import '../suite/auth_pages.dart';
+import 'biometric_offer_sheet.dart';
 import 'login_widgets.dart';
 import 'password_sheet.dart';
 
@@ -25,15 +26,6 @@ class _LoginViewState extends State<LoginView> {
   final TextEditingController _passCtrl = TextEditingController();
 
   @override
-  void initState() {
-    super.initState();
-    // Saved Face ID / fingerprint login: ask straight away, the typed form stays as the fallback.
-    if (controller.bio.enabled.value) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _go(controller.biometricLogin()));
-    }
-  }
-
-  @override
   void dispose() {
     _loginCtrl.dispose();
     _passCtrl.dispose();
@@ -48,17 +40,11 @@ class _LoginViewState extends State<LoginView> {
 
   Future<void> _home(AppUser user) async {
     if (controller.shouldOfferBiometric) {
-      final String label = controller.bio.label;
-      final bool? yes = await Get.dialog<bool>(
-        AlertDialog(
-          title: Text('$label-аар нэвтрэх үү?'),
-          content: Text('Дараагийн удаа и-мэйл, нууц үг бичилгүй $label-аар шууд нэвтэрнэ.'),
-          actions: <Widget>[
-            TextButton(onPressed: () => Get.back<bool>(result: false), child: const Text('Үгүй')),
-            FilledButton(onPressed: () => Get.back<bool>(result: true), child: const Text('Тийм')),
-          ],
-        ),
-        barrierDismissible: false,
+      final bool? yes = await Get.bottomSheet<bool>(
+        BiometricOfferSheet(label: controller.bio.label),
+        isScrollControlled: true,
+        isDismissible: false,
+        enableDrag: false,
       );
       await controller.answerBiometric(yes ?? false);
     }

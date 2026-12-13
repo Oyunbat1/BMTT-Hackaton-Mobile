@@ -44,6 +44,17 @@ class BiometricService extends GetxService {
     enabled.value = false;
   }
 
+  /// One OS check without reading anything, used when turning the feature on.
+  Future<bool> confirm() async {
+    try {
+      return await _local.authenticate(localizedReason: '$label-аар нэвтрэхийг асаах');
+    } on LocalAuthException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
   /// Runs the OS check and returns the saved login, or null when cancelled or failed.
   Future<(String, String)?> unlock() async {
     try {

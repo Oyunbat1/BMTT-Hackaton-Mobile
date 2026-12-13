@@ -103,7 +103,8 @@ class AuthLogic extends GetxController {
     final (String, String)? typed = _typed;
     _typed = null;
     if (yes && typed != null) {
-      await bio.save(typed.$1, typed.$2);
+      // A failed or cancelled check saves nothing; the offer comes back after the next typed sign-in.
+      if (await bio.confirm()) await bio.save(typed.$1, typed.$2);
     } else {
       await _box.write(biometricDeclinedKey, true);
     }
