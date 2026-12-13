@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../app/model/report_model.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widget/app_feedback.dart';
+import '../../../app/widget/attachment_widgets.dart';
 import '../../../app/widget/status_chip.dart';
 import '../../report_detail/view/report_detail_widgets.dart';
 import '../logic/staff_report_logic.dart';
@@ -87,6 +88,10 @@ class StaffReportView extends GetView<StaffReportLogic> {
                   title: 'Сурагчийн бичсэн',
                   child: Text(report.description ?? '', style: const TextStyle(fontSize: 14, height: 1.45)),
                 ),
+                if (controller.state.attachments.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: 14),
+                  DetailPanel(title: 'Хавсралт', child: AttachmentGallery(controller.state.attachments.toList())),
+                ],
                 const SizedBox(height: 14),
                 TimelinePanel(events: controller.state.timeline.toList()),
                 if (report.canAct) ...<Widget>[const SizedBox(height: 14), _actions(report)],

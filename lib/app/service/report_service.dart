@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:get/get.dart';
 
@@ -43,7 +44,15 @@ class ReportService extends GetxService {
       timeline: (data['timeline'] as List<dynamic>)
           .map((dynamic e) => ReportEvent.fromJson(e as Map<String, dynamic>))
           .toList(),
+      attachments: ((data['attachments'] as List<dynamic>?) ?? <dynamic>[])
+          .map((dynamic a) => ReportAttachment.fromJson(a as Map<String, dynamic>))
+          .toList(),
     );
+  }
+
+  /// Student adds a photo (JPEG) or voice recording (AAC .m4a) to their report. Max 4 MB each.
+  Future<void> uploadAttachment(int id, Uint8List bytes, String contentType) async {
+    await _api.postBytes('/reports/$id/attachments', bytes, contentType);
   }
 
   Future<List<ReportMessage>> messages(int id) async => (await chat(id)).messages;

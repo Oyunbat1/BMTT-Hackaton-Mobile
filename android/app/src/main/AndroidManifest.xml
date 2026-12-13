@@ -3,6 +3,8 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Android 13+: needed to show push notifications. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Voice recordings attached to a report. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="HeyBro!"
         android:name="${applicationName}"

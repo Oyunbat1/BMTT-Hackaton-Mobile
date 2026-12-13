@@ -178,8 +178,25 @@ class ReportMessage {
 }
 
 class ReportDetail {
-  const ReportDetail({required this.report, required this.timeline});
+  const ReportDetail({required this.report, required this.timeline, this.attachments = const <ReportAttachment>[]});
 
   final Report report;
   final List<ReportEvent> timeline;
+  final List<ReportAttachment> attachments;
+}
+
+/// A photo or voice recording the student attached. [url] is a path under the API host
+/// (e.g. /api/reports/12/attachments/3) and needs the Bearer token.
+class ReportAttachment {
+  const ReportAttachment({required this.id, required this.kind, required this.url});
+
+  factory ReportAttachment.fromJson(Map<String, dynamic> json) =>
+      ReportAttachment(id: json['id'] as int, kind: json['kind'] as String, url: json['url'] as String);
+
+  final int id;
+  final String kind;
+  final String url;
+
+  bool get isImage => kind == 'image';
+  bool get isAudio => kind == 'audio';
 }

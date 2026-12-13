@@ -64,6 +64,19 @@ class ApiClient extends GetxService {
     ),
   );
 
+  /// Raw bytes of a protected file (a voice recording). [url] is a full URL.
+  Future<Uint8List> getBytes(String path) async {
+    try {
+      final Response<List<int>> res = await _dio.get<List<int>>(
+        path,
+        options: Options(responseType: ResponseType.bytes),
+      );
+      return Uint8List.fromList(res.data ?? <int>[]);
+    } on DioException {
+      throw ApiException('Файлыг татаж чадсангүй');
+    }
+  }
+
   /// Headers for loading a protected image with Image.network.
   Map<String, String> get authHeaders =>
       token == null ? <String, String>{} : <String, String>{'Authorization': 'Bearer $token'};

@@ -1,6 +1,13 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:record/record.dart';
 
+import '../../../app/model/report_model.dart';
 import '../../../app/service/api_client.dart';
 import '../../../app/service/report_service.dart';
 import '../state/complaint_options.dart';
@@ -14,6 +21,16 @@ class ReportFormLogic extends GetxController {
   final ReportFormState state = ReportFormState();
   final ReportService _reports = Get.find<ReportService>();
   final TextEditingController description = TextEditingController();
+
+  /// The server takes 6 files per report, each under 4 MB.
+  static const int maxAttachments = 6;
+  static const int maxBytes = 4 * 1024 * 1024;
+
+  /// 3 minutes of 64 kbps AAC is about 1.5 MB.
+  static const int maxRecordSeconds = 180;
+
+  final AudioRecorder _recorder = AudioRecorder();
+  Timer? _recordTimer;
 
   @override
   void onInit() {
@@ -32,6 +49,8 @@ class ReportFormLogic extends GetxController {
 
   @override
   void onClose() {
+    _recordTimer?.cancel();
+    _recorder.dispose();
     description.dispose();
     super.onClose();
   }
@@ -46,6 +65,72 @@ class ReportFormLogic extends GetxController {
   void setCriminal(bool value) => state.isCriminal.value = value;
 
   void setAnonymous(bool value) => state.isAnonymous.value = value;
+
+  bool get canAttach => state.attachments.length < maxAttachments;
+
+  Future<void> addPhoto(ImageSource source) async {
+    if (!canAttach) return _tooMany();
+    try {
+      final XFile? file = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 1280,
+        maxHeight: 1280,
+        imageQuality: 80,
+      );
+      if (file == null) return;
+      final Uint8List bytes = await file.readAsBytes();
+      if (bytes.length > maxBytes) {
+        state.error.value = 'Зураг хэт том байна (4 MB хүртэл)';
+        return;
+      }
+      state.attachments.add(DraftAttachment.image(bytes));
+      state.error.value = null;
+    } on Exception {
+      state.error.value = source == ImageSource.camera
+          ? 'Камер нээгдсэнгүй. Утасныхаа тохиргооноос зөвшөөрөл өгнө үү.'
+          : 'Зургийн сан нээгдсэнгүй. Утасныхаа тохиргооноос зөвшөөрөл өгнө үү.';
+    }
+  }
+
+  Future<void> toggleRecording() => state.isRecording.value ? stopRecording() : _startRecording();
+
+  Future<void> _startRecording() async {
+    if (!canAttach) return _tooMany();
+    if (!await _recorder.hasPermission()) {
+      state.error.value = 'Дуу бичихийн тулд утасныхаа тохиргооноос микрофоны зөвшөөрөл өгнө үү.';
+      return;
+    }
+    final String path = '${Directory.systemTemp.path}/heybro_${DateTime.now().millisecondsSinceEpoch}.m4a';
+    // Show the recording bar at once: the recorder itself can take a second to start.
+    state.error.value = null;
+    state.recordSeconds.value = 0;
+    state.isRecording.value = true;
+    try {
+      await _recorder.start(const RecordConfig(bitRate: 64000, numChannels: 1), path: path);
+    } on Exception {
+      state.isRecording.value = false;
+      state.error.value = 'Дуу бичиж эхэлж чадсангүй. Дахин оролдоно уу.';
+      return;
+    }
+    _recordTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      state.recordSeconds.value++;
+      if (state.recordSeconds.value >= maxRecordSeconds) stopRecording();
+    });
+  }
+
+  Future<void> stopRecording() async {
+    if (!state.isRecording.value) return;
+    _recordTimer?.cancel();
+    state.isRecording.value = false;
+    final String? path = await _recorder.stop();
+    if (path == null || state.recordSeconds.value < 1) return; // a slip of the finger
+    final Uint8List bytes = await File(path).readAsBytes();
+    state.attachments.add(DraftAttachment.audio(bytes, path, Duration(seconds: state.recordSeconds.value)));
+  }
+
+  void removeAttachment(DraftAttachment a) => state.attachments.remove(a);
+
+  void _tooMany() => state.error.value = '$maxAttachments хүртэл файл хавсаргана';
 
   /// Says what is missing instead of silently disabling the button.
   String? get missing {
@@ -63,16 +148,28 @@ class ReportFormLogic extends GetxController {
       state.error.value = problem;
       return;
     }
+    await stopRecording();
     state.isSubmitting.value = true;
     state.error.value = null;
     try {
-      state.sent.value = await _reports.create(
+      final CreatedReport created = await _reports.create(
         category: state.category.value!.apiValue,
         severity: state.isCriminal.value ? 'high' : 'medium',
         description: description.text.trim(),
         targetLevel: state.target.value.apiValue,
         isAnonymous: state.isAnonymous.value,
       );
+      // The report is already saved; a file that fails is counted and shown, not retried.
+      int failed = 0;
+      for (final DraftAttachment a in state.attachments) {
+        try {
+          await _reports.uploadAttachment(created.id, a.bytes, a.contentType);
+        } on ApiException {
+          failed++;
+        }
+      }
+      state.failedUploads.value = failed;
+      state.sent.value = created;
     } on ApiException catch (e) {
       state.error.value = e.message;
     } finally {

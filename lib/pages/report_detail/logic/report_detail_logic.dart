@@ -67,6 +67,7 @@ class ReportDetailLogic extends GetxController {
       ).wait;
       state.report.value = detail.report;
       state.timeline.assignAll(detail.timeline);
+      state.attachments.assignAll(detail.attachments);
       state.messages.assignAll(messages);
       Get.find<NotificationService>().markReportRead(id);
     } on ApiException catch (e) {

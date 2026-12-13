@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../app/model/report_model.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widget/app_feedback.dart';
+import '../../../app/widget/attachment_widgets.dart';
 import '../../../app/widget/emergency_call_bar.dart';
 import '../../../app/widget/hearme_art.dart';
 import '../../auth/view/login_widgets.dart';
 import '../logic/report_form_logic.dart';
 import '../state/complaint_options.dart';
+import '../state/report_form_state.dart';
 import '../suite/report_form_pages.dart';
 import 'report_form_widgets.dart';
 
 /// "Гомдол гаргах": the student's report form. Mirrors the prototype's complaint form, minus the
-/// photo and "contact me" controls (the backend has nothing behind them yet) and plus the
-/// "who receives it" choice.
+/// "contact me" control (the backend has nothing behind it yet), plus photo / voice attachments
+/// and the "who receives it" choice.
 class ReportFormView extends GetView<ReportFormLogic> {
   const ReportFormView({super.key});
 
@@ -110,6 +113,8 @@ class ReportFormView extends GetView<ReportFormLogic> {
             ],
           ),
         ),
+        const SizedBox(height: 14),
+        FormPanel(child: _attachments()),
         const SizedBox(height: 14),
         FormPanel(
           child: Column(
@@ -255,9 +260,32 @@ class ReportFormView extends GetView<ReportFormLogic> {
               _line('Хүлээн авагч', target.title),
               const SizedBox(height: 8),
               _line('Нэр', controller.state.isAnonymous.value ? 'Нууцалсан' : 'Нэртэй'),
+              if (controller.state.attachments.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 8),
+                _line('Хавсралт', '${controller.state.attachments.length - controller.state.failedUploads.value} файл'),
+              ],
             ],
           ),
         ),
+        if (controller.state.failedUploads.value > 0) ...<Widget>[
+          const SizedBox(height: 12),
+          Semantics(
+            liveRegion: true,
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.sosSurface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFF5B5AE)),
+              ),
+              child: Text(
+                '${controller.state.failedUploads.value} хавсралт илгээгдсэнгүй. Гомдол тань хүлээн авагдсан, '
+                'нэмэлт мэдээллээ чатаар бичиж болно.',
+                style: const TextStyle(color: AppColors.sosText, fontSize: 13, height: 1.4),
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: 20),
         const Text(
           'Хүүхдийн утас, цагдаа руу залгах бол доорхи товчыг дарна уу.',
@@ -281,8 +309,223 @@ class ReportFormView extends GetView<ReportFormLogic> {
     ],
   );
 
+  /// "Зураг, дуу хавсаргах": photo and voice buttons, then what was added.
+  Widget _attachments() {
+    return Obx(() {
+      final List<DraftAttachment> items = controller.state.attachments.toList();
+      final List<DraftAttachment> photos = items.where((DraftAttachment a) => !a.isAudio).toList();
+      final List<DraftAttachment> voices = items.where((DraftAttachment a) => a.isAudio).toList();
+      final bool recording = controller.state.isRecording.value;
+      final bool full = !controller.canAttach;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const FieldLabel('Зураг, дуу хавсаргах'),
+          const SizedBox(height: 4),
+          Text(
+            'Заавал биш. Болсон зүйлийн зураг эсвэл дуу бичлэг нэмж болно (${ReportFormLogic.maxAttachments} хүртэл).',
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5, height: 1.35),
+          ),
+          const SizedBox(height: 12),
+          if (recording)
+            _recordingBar()
+          else
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: _AttachButton(
+                    icon: Icons.add_a_photo_outlined,
+                    label: 'Зураг нэмэх',
+                    onTap: full ? null : _photoMenu,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _AttachButton(
+                    icon: Icons.mic_none_rounded,
+                    label: 'Дуу бичих',
+                    onTap: full ? null : controller.toggleRecording,
+                  ),
+                ),
+              ],
+            ),
+          if (photos.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: <Widget>[
+                for (int i = 0; i < photos.length; i++)
+                  PhotoThumb(
+                    image: MemoryImage(photos[i].bytes),
+                    label: 'Зураг ${i + 1}',
+                    onRemove: () => controller.removeAttachment(photos[i]),
+                  ),
+              ],
+            ),
+          ],
+          for (int i = 0; i < voices.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: AudioTile(
+                key: ValueKey<String>(voices[i].path!),
+                path: voices[i].path,
+                label: 'Дуу бичлэг ${i + 1}',
+                onRemove: () => controller.removeAttachment(voices[i]),
+              ),
+            ),
+        ],
+      );
+    });
+  }
+
+  /// Shown while recording: a red dot, the time, and a stop button.
+  Widget _recordingBar() {
+    final int s = controller.state.recordSeconds.value;
+    return Semantics(
+      liveRegion: true,
+      label: 'Дуу бичиж байна',
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+        decoration: BoxDecoration(
+          color: AppColors.sosSurface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFF5B5AE)),
+        ),
+        child: Row(
+          children: <Widget>[
+            const _PulseDot(),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Бичиж байна · ${clock(Duration(seconds: s))}',
+                style: const TextStyle(color: AppColors.sosText, fontSize: 14, fontWeight: FontWeight.w700),
+              ),
+            ),
+            FilledButton.icon(
+              onPressed: controller.stopRecording,
+              icon: const Icon(Icons.stop_rounded, size: 20),
+              label: const Text('Зогсоох'),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.sos,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(0, 44),
+                shape: const StadiumBorder(),
+                textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _photoMenu() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final ImageSource? source = await Get.bottomSheet<ImageSource>(
+      SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Material(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  ListTile(
+                    minTileHeight: 52,
+                    leading: const Icon(Icons.photo_camera_outlined, color: AppColors.primary),
+                    title: const Text('Камераар авах', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                    onTap: () => Get.back<ImageSource>(result: ImageSource.camera),
+                  ),
+                  ListTile(
+                    minTileHeight: 52,
+                    leading: const Icon(Icons.photo_library_outlined, color: AppColors.primary),
+                    title: const Text(
+                      'Зургийн сангаас сонгох',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    ),
+                    onTap: () => Get.back<ImageSource>(result: ImageSource.gallery),
+                  ),
+                  ListTile(
+                    minTileHeight: 52,
+                    leading: const Icon(Icons.close_rounded, color: AppColors.primary),
+                    title: const Text('Болих', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                    onTap: () => Get.back<ImageSource>(),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (source != null) await controller.addPhoto(source);
+  }
+
   OutlineInputBorder _border(Color color) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(16),
     borderSide: BorderSide(color: color),
   );
+}
+
+class _AttachButton extends StatelessWidget {
+  const _AttachButton({required this.icon, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool enabled = onTap != null;
+    return OutlinedButton.icon(
+      onPressed: onTap,
+      icon: Icon(icon, size: 20),
+      label: Text(label),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: AppColors.primary,
+        backgroundColor: enabled ? const Color(0xFFEFF4FD) : AppColors.background,
+        side: BorderSide(color: enabled ? const Color(0xFFC9D8F5) : AppColors.border),
+        minimumSize: const Size(0, 52),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+}
+
+/// Red recording dot that fades in and out (steady when the OS asks for less motion).
+class _PulseDot extends StatefulWidget {
+  const _PulseDot();
+
+  @override
+  State<_PulseDot> createState() => _PulseDotState();
+}
+
+class _PulseDotState extends State<_PulseDot> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))
+    ..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const Widget dot = SizedBox(
+      width: 12,
+      height: 12,
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: AppColors.sos, shape: BoxShape.circle),
+      ),
+    );
+    if (MediaQuery.disableAnimationsOf(context)) return dot;
+    return FadeTransition(opacity: Tween<double>(begin: 0.3, end: 1).animate(_c), child: dot);
+  }
 }

@@ -5,6 +5,7 @@ import '../../../app/model/report_model.dart';
 class ReportDetailState {
   final Rxn<Report> report = Rxn<Report>();
   final RxList<ReportEvent> timeline = <ReportEvent>[].obs;
+  final RxList<ReportAttachment> attachments = <ReportAttachment>[].obs;
   final RxList<ReportMessage> messages = <ReportMessage>[].obs;
 
   /// The other side is typing in the chat (from the 3-second chat check).
