@@ -24,6 +24,8 @@ class StudentHomeView extends GetView<StudentHomeLogic> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // The emergency button rises above the nav bar; the page shows through beside it.
+      extendBody: true,
       body: AppFeedback.frame(
         Obx(
           () => switch (controller.state.tab.value) {

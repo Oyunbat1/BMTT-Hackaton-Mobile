@@ -32,7 +32,7 @@ class OpportunitiesTab extends GetView<OpportunitiesLogic> {
         onTap: OpportunitiesPages.openPlaces,
       ),
     (
-      title: 'Зөвлөгөө',
+      title: 'Сэтгэл зүйчийн зөвлөгөө',
       subtitle: 'Сэтгэл зүйчдийн зөвлөгөө, нийтлэл',
       icon: Icons.psychology_alt_rounded,
       onTap: OpportunitiesPages.openAdvice,
@@ -67,7 +67,8 @@ class OpportunitiesTab extends GetView<OpportunitiesLogic> {
           final bool ready = controller.state.data.value != null && controller.state.support.value != null;
           final bool failed = controller.state.failed.value;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+            // Bottom inset clears the student nav bar, which the page scrolls behind.
+            padding: EdgeInsets.fromLTRB(16, 20, 16, 24 + MediaQuery.paddingOf(context).bottom),
             children: <Widget>[
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,7 +118,7 @@ class OpportunitiesTab extends GetView<OpportunitiesLogic> {
                   child: Text(
                     'Энд байгаа газар, сургалт, сайн дурын ажил болон холбоо барих мэдээлэл нь жишээ бөгөөд бодит биш.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(0xFF6B7A99), fontSize: 12, height: 1.45),
+                    style: TextStyle(color: Color(0xFF5B6A80), fontSize: 12, height: 1.45),
                   ),
                 ),
               ],
@@ -147,7 +148,7 @@ class _GradientCard extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment(-1, -0.4),
             end: Alignment(1, 0.4),
-            colors: <Color>[Color(0xFF4175F7), Color(0xFF6366F1), Color(0xFF9374F7)],
+            colors: <Color>[Color(0xFF2F64E6), Color(0xFF4F46E5), Color(0xFF7556D9)],
             stops: <double>[0, 0.54, 1],
           ),
           boxShadow: const <BoxShadow>[BoxShadow(color: Color(0x264F5BEF), blurRadius: 22, offset: Offset(0, 10))],
@@ -178,10 +179,7 @@ class _GradientCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 6),
-                          Text(
-                            e.subtitle,
-                            style: TextStyle(color: Colors.white.withValues(alpha: 0.88), fontSize: 13, height: 1.4),
-                          ),
+                          Text(e.subtitle, style: TextStyle(color: Colors.white, fontSize: 13, height: 1.4)),
                         ],
                       ),
                     ),

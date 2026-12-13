@@ -21,7 +21,8 @@ class StudentHomeTab extends GetView<StudentHomeLogic> {
       child: Obx(() {
         final bool loading = !controller.state.ready.value;
         return ListView(
-          padding: const EdgeInsets.only(bottom: 20),
+          // Bottom inset clears the nav bar, which the page scrolls behind.
+          padding: EdgeInsets.only(bottom: 20 + MediaQuery.paddingOf(context).bottom),
           children: <Widget>[
             HomeGreeting(
               loading: loading,

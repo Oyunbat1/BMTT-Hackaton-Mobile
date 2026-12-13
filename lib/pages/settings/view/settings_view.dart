@@ -44,6 +44,7 @@ class SettingsView extends GetView<SettingsLogic> {
           controller.bio.enabled.value ? 'Асаалттай' : 'Унтраалттай',
           controller.toggleBiometric,
         ),
+      _Tile(Icons.menu_book_outlined, 'Аппын заавар', 'PDF заавар нээх', SettingsPages.openGuide),
       _Tile(Icons.shield_outlined, 'Нууцлал ба мэдээлэл', 'Аюулгүй байдлын тайлбар', SettingsSheets.privacy),
       _Tile(Icons.logout_rounded, 'Гарах', 'Системээс гарах', () => _confirmLogout(context)),
     ];
@@ -140,7 +141,7 @@ class _Tile extends StatelessWidget {
                   const SizedBox(height: 22),
                   Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, height: 1.3)),
                   const SizedBox(height: 3),
-                  Text(subtitle, style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+                  Text(subtitle, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
                 ],
               ),
             ),

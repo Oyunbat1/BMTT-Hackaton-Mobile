@@ -235,7 +235,7 @@ class DemoLoginCard extends StatelessWidget {
                   Text(
                     label,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w700, height: 1.2),
+                    style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700, height: 1.2),
                   ),
                 ],
               ),

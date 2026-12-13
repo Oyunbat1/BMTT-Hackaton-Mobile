@@ -183,7 +183,7 @@ class ReportTile extends StatelessWidget {
     decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(20)),
     child: Text(
       text,
-      style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w700),
+      style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700),
     ),
   );
 }

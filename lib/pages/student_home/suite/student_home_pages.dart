@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../../app/config/app_config.dart';
 import '../../../app/model/report_model.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../../app/service/api_client.dart';
@@ -16,7 +18,8 @@ class StudentHomePages {
   static void openMoodCheck() => Get.toNamed<void>(Routes.moodCheck);
 
   /// "Аппын заавар": the intro slides again.
-  static void openGuide() => Get.toNamed<void>(Routes.onboarding, arguments: 'replay');
+  /// "Аппын заавар": the PDF guide. iOS shows it in an in-app Safari sheet; Android hands it to the browser.
+  static Future<void> openGuide() => launchUrl(Uri.parse(AppConfig.guideUrl), mode: LaunchMode.platformDefault);
 
   static void showHoldHint(int seconds) => Get.snackbar(
     'Яаралтай тусламж',

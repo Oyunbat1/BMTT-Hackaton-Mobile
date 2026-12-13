@@ -44,7 +44,7 @@ class ManagementView extends GetView<ManagementLogic> {
                   Text(
                     '${user?.role.label ?? ''} · ${user?.name ?? ''}',
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5),
+                    style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
                   ),
                 ],
               ),

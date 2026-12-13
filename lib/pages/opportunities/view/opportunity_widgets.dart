@@ -316,13 +316,15 @@ void showOppDetails(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      SizedBox(
-                        width: 24,
-                        child: Text(
-                          l.numbered ? '${i + 1}.' : '•',
-                          style: const TextStyle(color: oppBlue, fontSize: 14, fontWeight: FontWeight.w800),
+                      // Text that numbers its own steps ("1. …", articles) reads as prose: no extra marker.
+                      if (!l.items.any(_selfNumbered))
+                        SizedBox(
+                          width: 24,
+                          child: Text(
+                            l.numbered ? '${i + 1}.' : '•',
+                            style: const TextStyle(color: oppBlue, fontSize: 14, fontWeight: FontWeight.w800),
+                          ),
                         ),
-                      ),
                       Expanded(
                         child: Text(
                           l.items[i],
@@ -378,3 +380,5 @@ class OppEmpty extends StatelessWidget {
     );
   }
 }
+
+bool _selfNumbered(String item) => RegExp(r'^\d+[.)]\s').hasMatch(item);

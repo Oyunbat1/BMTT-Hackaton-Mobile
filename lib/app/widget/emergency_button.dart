@@ -107,13 +107,13 @@ class _EmergencyButtonState extends State<EmergencyButton> with SingleTickerProv
               child: FittedBox(
                 child: Text(
                   'Яаралтай тусламж',
-                  style: TextStyle(color: AppColors.sosText, fontSize: 10, fontWeight: FontWeight.w800),
+                  style: TextStyle(color: AppColors.sosText, fontSize: 12, fontWeight: FontWeight.w800),
                 ),
               ),
             ),
             Text(
               '${widget.seconds} секунд дар',
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.w600),
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600),
             ),
           ],
         ),

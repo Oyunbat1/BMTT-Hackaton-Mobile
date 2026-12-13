@@ -367,7 +367,7 @@ class _FormChoice extends StatelessWidget {
                           ),
                           child: const Text(
                             'Илүү тохиромжтой',
-                            style: TextStyle(color: _blue, fontSize: 11.5, fontWeight: FontWeight.w800),
+                            style: TextStyle(color: _blue, fontSize: 12, fontWeight: FontWeight.w800),
                           ),
                         ),
                       Text(

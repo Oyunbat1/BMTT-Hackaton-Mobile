@@ -160,8 +160,8 @@ class MessageBubble extends StatelessWidget {
               Text(
                 message.senderLabel,
                 style: TextStyle(
-                  color: mine ? Colors.white70 : AppColors.textMuted,
-                  fontSize: 11.5,
+                  color: mine ? Colors.white : AppColors.textMuted,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -173,7 +173,7 @@ class MessageBubble extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 _time.format(message.createdAt),
-                style: TextStyle(color: mine ? Colors.white70 : AppColors.hint, fontSize: 11),
+                style: TextStyle(color: mine ? Colors.white : AppColors.hint, fontSize: 12),
               ),
             ],
           ),

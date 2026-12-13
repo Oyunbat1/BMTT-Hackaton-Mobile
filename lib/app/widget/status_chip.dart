@@ -48,7 +48,7 @@ class StatusChip extends StatelessWidget {
 Widget chipLabel(String text, Color color, IconData? icon, FontWeight weight) {
   final Widget label = Text(
     text,
-    style: TextStyle(color: color, fontSize: 11.5, fontWeight: weight),
+    style: TextStyle(color: color, fontSize: 12, fontWeight: weight),
   );
   if (icon == null) return label;
   return Row(

@@ -19,6 +19,10 @@ class HearMeNavBar extends StatelessWidget {
   final ValueChanged<int> onSelect;
   final Widget? center;
 
+  /// How far the emergency button rises above the white bar: its 78 pt circle plus two label lines,
+  /// minus one tab's height. The bar itself stays as tall as the tabs.
+  static const double _lift = 56;
+
   @override
   Widget build(BuildContext context) {
     final List<Widget> children = <Widget>[
@@ -27,9 +31,10 @@ class HearMeNavBar extends StatelessWidget {
           child: _NavButton(item: items[i], selected: i == index, onTap: () => onSelect(i)),
         ),
     ];
-    if (center != null) children.insert(items.length ~/ 2, SizedBox(width: 110, child: center));
+    // Keep the centre slot empty in the bar; the button is drawn over it below.
+    if (center != null) children.insert(items.length ~/ 2, const SizedBox(width: 110));
 
-    return Container(
+    final Widget bar = Container(
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
@@ -42,6 +47,23 @@ class HearMeNavBar extends StatelessWidget {
           child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: children),
         ),
       ),
+    );
+    if (center == null) return bar;
+
+    // The Stack is tall enough to contain the raised button, so all of it stays tappable.
+    // Pages behind it use Scaffold.extendBody, so the screen shows through above the bar.
+    return Stack(
+      alignment: Alignment.bottomCenter,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.only(top: _lift),
+          child: bar,
+        ),
+        Positioned(
+          bottom: MediaQuery.paddingOf(context).bottom + 8,
+          child: SizedBox(width: 110, child: center),
+        ),
+      ],
     );
   }
 }
@@ -75,7 +97,7 @@ class _NavButton extends StatelessWidget {
               FittedBox(
                 child: Text(
                   item.label,
-                  style: TextStyle(color: color, fontSize: 10.5, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700),
                 ),
               ),
             ],

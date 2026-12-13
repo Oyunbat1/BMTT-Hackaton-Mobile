@@ -192,7 +192,7 @@ class AdvicePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final OpportunitiesLogic c = _logic;
     return OppSubPage(
-      title: 'Зөвлөгөө',
+      title: 'Сэтгэл зүйчийн зөвлөгөө',
       subtitle: 'Сэтгэл зүйчдийн богино зөвлөгөө, нийтлэлүүд.',
       children: <Widget>[for (final Psychologist p in c.psychologists) _PsychologistCard(p)],
     );
@@ -285,7 +285,7 @@ class _PsychologistCard extends StatelessWidget {
                                 ),
                                 Text(
                                   '${a.topicTag} · ${a.readTimeLabel}',
-                                  style: const TextStyle(color: oppMuted, fontSize: 11.5),
+                                  style: const TextStyle(color: oppMuted, fontSize: 12),
                                 ),
                               ],
                             ),

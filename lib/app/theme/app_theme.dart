@@ -10,7 +10,8 @@ abstract class AppColors {
   static const Color text = Color(0xFF1A1D24);
   // Darkened from #64748B so small grey text on tinted chips still meets 4.5:1 contrast.
   static const Color textMuted = Color(0xFF5B6A80);
-  static const Color hint = Color(0xFF94A3B8);
+  // Placeholder and minor text: 4.5:1 or better on every light surface (WCAG 1.4.3).
+  static const Color hint = Color(0xFF5B6A80);
   static const Color border = Color(0xFFE9ECF2);
 
   /// Form fields (WCAG 2.2): placeholder and icon 4.76:1 on white (1.4.3), outline 3.1:1 (1.4.11).
