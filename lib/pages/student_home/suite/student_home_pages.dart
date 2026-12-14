@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -27,6 +28,45 @@ class StudentHomePages {
     snackPosition: SnackPosition.TOP,
     margin: const EdgeInsets.all(12),
   );
+
+  static bool _counting = false;
+
+  /// A system trigger (iPhone shortcut / Back Tap, Android Quick Settings tile) has no 5 s hold, so the
+  /// student gets [seconds] to cancel before the alert goes out. Back button or "Болих" cancels.
+  static Future<void> confirmEmergency({int seconds = 5}) async {
+    if (_counting) return;
+    _counting = true;
+    HapticFeedback.heavyImpact();
+    final bool? cancelled =
+        await Get.dialog<bool>(
+          AlertDialog(
+            backgroundColor: Colors.white,
+            title: const Text(
+              'Яаралтай дохио илгээх гэж байна',
+              style: TextStyle(color: AppColors.sosText, fontWeight: FontWeight.w800),
+            ),
+            content: TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: seconds.toDouble(), end: 0),
+              duration: Duration(seconds: seconds),
+              builder: (BuildContext context, double left, _) => Text(
+                '${left.ceil()}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.sos, fontSize: 56, fontWeight: FontWeight.w900),
+              ),
+            ),
+            actions: <Widget>[TextButton(onPressed: () => Get.back<bool>(result: true), child: const Text('Болих'))],
+          ),
+          barrierDismissible: false,
+        ).timeout(
+          Duration(seconds: seconds),
+          onTimeout: () {
+            Get.back<void>();
+            return false;
+          },
+        );
+    _counting = false;
+    if (cancelled == false) await showEmergency();
+  }
 
   /// The 5 s hold sends a high-severity report to the school inbox (same API as the help form).
   /// The dialog only says "sent" after the server confirmed it; otherwise it says "not sent" and offers the call.

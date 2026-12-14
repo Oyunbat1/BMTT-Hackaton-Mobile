@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../../app/model/user_model.dart';
@@ -5,6 +6,7 @@ import '../../../app/service/auth_service.dart';
 import '../../../app/service/notification_service.dart';
 import '../../my_reports/logic/my_reports_logic.dart';
 import '../state/student_home_state.dart';
+import '../suite/student_home_pages.dart';
 
 class StudentHomeLogic extends GetxController {
   /// The skeleton never flashes for less than this, and never hides the home for longer than [maxSkeleton].
@@ -16,10 +18,29 @@ class StudentHomeLogic extends GetxController {
 
   AppUser? get user => _auth.user.value;
 
+  /// Native side (AppDelegate.swift, MainActivity.kt) holds an SOS asked for from outside the app.
+  static const MethodChannel _sos = MethodChannel('heybro/sos');
+
   @override
   void onReady() {
     super.onReady();
     _firstLoad();
+    _sos.setMethodCallHandler((_) => _takeSystemSos());
+    _takeSystemSos(); // the trigger may have started the app
+  }
+
+  @override
+  void onClose() {
+    _sos.setMethodCallHandler(null);
+    super.onClose();
+  }
+
+  Future<void> _takeSystemSos() async {
+    try {
+      if (await _sos.invokeMethod<bool>('take') ?? false) await StudentHomePages.confirmEmergency();
+    } on MissingPluginException {
+      // Web and tests have no native side.
+    }
   }
 
   /// The home shows a skeleton while the notification count arrives, like the prototype. The cards and
