@@ -76,7 +76,9 @@ class MoodCheckLogic extends GetxController {
     try {
       final String answers =
           'Сэтгэл санааны шалгалтын хариулт. Өнөөдрийн мэдрэмж: $moodLabel. '
-          'Нөлөөлсөн зүйл: $factorLabel. Одоо хэрэгтэй зүйл: $needLabel.';
+          'Нөлөөлсөн зүйл: $factorLabel. Одоо хэрэгтэй зүйл: $needLabel.'
+          // A good day needs a kind word, not a psychologist.
+          '${feelsFine ? ' Мэдрэмж эерэг, тусламж хүсээгүй: зөвлөмж, сэтгэл зүйч санал болгох шаардлагагүй.' : ''}';
       final SupportContent content = await SupportContent.load();
       final GuideAi? ai = await askGuideAi(answers, content, teacher: isTeacher);
       // Answered again or left while waiting: drop the late reply.
@@ -102,6 +104,9 @@ class MoodCheckLogic extends GetxController {
     state.advice.value = null;
     state.step.value = 1;
   }
+
+  bool get feelsFine =>
+      (state.mood.value == 'calm' || state.mood.value == 'happy') && state.need.value != 'talk_someone';
 
   static String _labelOf(List<MoodOption> list, String? id) =>
       list.where((MoodOption o) => o.id == id).firstOrNull?.label ?? '';

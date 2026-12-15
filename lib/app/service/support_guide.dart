@@ -51,9 +51,26 @@ Future<GuideAi?> askGuideAi(String text, SupportContent content, {bool teacher =
           'text': text.length > 4000 ? text.substring(0, 4000) : text,
           'items': <Map<String, String>>[
             for (final SupportVideo v in content.videos.where((SupportVideo v) => v.targetRole == role))
-              <String, String>{'id': v.id, 'text': '${v.title}. ${v.description}'},
+              <String, String>{
+                'id': v.id,
+                'text': <String>[
+                  'Зөвлөмж: ${v.title}',
+                  'Сэдэв: ${v.topicLabel}. Хэнд: ${v.audienceLabel}',
+                  v.description,
+                  ...v.takeaways,
+                  for (final ({String heading, String line}) s in v.steps) '${s.heading}: ${s.line}',
+                ].join('\n'),
+              },
             for (final Psychologist p in content.psychologists.where((Psychologist p) => p.servesRole(role)))
-              <String, String>{'id': p.id, 'text': '${p.title}: ${p.specialization}'},
+              <String, String>{
+                'id': p.id,
+                'text': <String>[
+                  'Сэтгэл зүйч: ${p.title}',
+                  'Чиглэл: ${p.specialization}. Хэнд: ${p.audienceLabel}. ${p.formatLabel}. ${p.feeLabel}',
+                  p.shortBio,
+                  for (final AdvicePost a in p.advicePosts) 'Нийтлэл (${a.topicTag}): ${a.title}. ${a.summary}',
+                ].join('\n'),
+              },
           ],
         })
         .timeout(const Duration(seconds: 20));

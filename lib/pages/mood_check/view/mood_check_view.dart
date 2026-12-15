@@ -316,7 +316,9 @@ class _Summary extends StatelessWidget {
         ),
         Obx(() {
           final GuideResult? advice = controller.state.advice.value;
-          if (advice == null || (advice.videos.isEmpty && advice.psychologist == null)) return const SizedBox.shrink();
+          if (advice == null || controller.feelsFine || (advice.videos.isEmpty && advice.psychologist == null)) {
+            return const SizedBox.shrink();
+          }
           return Container(
             margin: const EdgeInsets.only(top: 12),
             decoration: BoxDecoration(
