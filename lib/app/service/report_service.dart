@@ -27,6 +27,7 @@ class ReportService extends GetxService {
     required String description,
     required String targetLevel,
     required bool isAnonymous,
+    bool? allowContact,
     double? latitude,
     double? longitude,
     double? accuracy,
@@ -37,6 +38,7 @@ class ReportService extends GetxService {
       'description': description,
       'targetLevel': targetLevel,
       'isAnonymous': isAnonymous,
+      'allowContact': ?allowContact,
       if (latitude != null && longitude != null) ...<String, dynamic>{
         'latitude': latitude,
         'longitude': longitude,

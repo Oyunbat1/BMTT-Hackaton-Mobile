@@ -41,6 +41,7 @@ class ReportFormLogic extends GetxController {
       description.text = args['description'] as String;
       state.descriptionLength.value = description.text.trim().length;
     }
+    _loadPhone();
     description.addListener(() {
       state.descriptionLength.value = description.text.trim().length;
       state.error.value = null;
@@ -65,6 +66,17 @@ class ReportFormLogic extends GetxController {
   void setCriminal(bool value) => state.isCriminal.value = value;
 
   void setAnonymous(bool value) => state.isAnonymous.value = value;
+
+  void setAllowContact(bool value) => state.allowContact.value = value;
+
+  Future<void> _loadPhone() async {
+    try {
+      final Map<String, dynamic> data = await Get.find<ApiClient>().get('/me');
+      state.phone.value = (data['profile'] as Map<String, dynamic>?)?['phone'] as String?;
+    } on ApiException {
+      // Offline: the checkbox stays off, the report can still be sent.
+    }
+  }
 
   bool get canAttach => state.attachments.length < maxAttachments;
 
@@ -158,6 +170,7 @@ class ReportFormLogic extends GetxController {
         description: description.text.trim(),
         targetLevel: state.target.value.apiValue,
         isAnonymous: state.isAnonymous.value,
+        allowContact: !state.isAnonymous.value && state.phone.value != null && state.allowContact.value,
       );
       // The report is already saved; a file that fails is counted and shown, not retried.
       int failed = 0;

@@ -182,6 +182,8 @@ class ReportFormView extends GetView<ReportFormLogic> {
                     style: TextStyle(fontSize: 12.5, color: AppColors.textMuted),
                   ),
                 ),
+                const Divider(height: 1, color: AppColors.border),
+                _contactTile(controller),
               ],
             ),
           ),
@@ -528,4 +530,26 @@ class _PulseDotState extends State<_PulseDot> with SingleTickerProviderStateMixi
     if (MediaQuery.disableAnimationsOf(context)) return dot;
     return FadeTransition(opacity: Tween<double>(begin: 0.3, end: 1).animate(_c), child: dot);
   }
+}
+
+/// "Надтай эргэн холбогдож болно": usable only with a saved number and a named report.
+Widget _contactTile(ReportFormLogic controller) {
+  final String? phone = controller.state.phone.value;
+  final bool anonymous = controller.state.isAnonymous.value;
+  final bool usable = phone != null && !anonymous;
+  return CheckboxListTile(
+    contentPadding: EdgeInsets.zero,
+    controlAffinity: ListTileControlAffinity.leading,
+    value: usable && controller.state.allowContact.value,
+    onChanged: usable ? (bool? v) => controller.setAllowContact(v ?? false) : null,
+    title: const Text('Надтай эргэн холбогдож болно', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+    subtitle: Text(
+      phone == null
+          ? 'Тохиргоо › Миний бүртгэл хэсэгт утасны дугаараа нэмнэ үү'
+          : anonymous
+          ? 'Нэрээ нууцалсан үед дугаар харагдахгүй'
+          : 'Багш, удирдлагад $phone дугаар харагдана',
+      style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted),
+    ),
+  );
 }

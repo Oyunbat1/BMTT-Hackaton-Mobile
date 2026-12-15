@@ -12,6 +12,12 @@ class ReportFormState {
 
   /// On by default: a child should have to choose to give their name.
   final RxBool isAnonymous = true.obs;
+
+  /// "Надтай эргэн холбогдож болно": staff see [phone] only when this is on and the name is not hidden.
+  final RxBool allowContact = true.obs;
+
+  /// The student's number from Settings; null when not set or offline.
+  final RxnString phone = RxnString();
   final Rx<ReportTarget> target = ReportTarget.school.obs;
 
   /// Photos and voice recordings, uploaded one by one after the report is created.
