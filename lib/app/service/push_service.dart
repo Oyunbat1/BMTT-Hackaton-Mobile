@@ -10,12 +10,13 @@ import '../widget/push_banner.dart';
 import 'auth_service.dart';
 import 'notification_service.dart';
 
-/// Android push (Firebase Cloud Messaging). Staff phones subscribe to their inbox's topic, students
+/// Push (Firebase Cloud Messaging). Staff phones subscribe to their inbox's topic, students
 /// to their own. The backend sends when a report arrives or moves up, and on every chat message
 /// (back-end/src/lib/push.js).
 ///
-/// Android only: iOS needs an Apple developer account. Without android/app/google-services.json
-/// Firebase does not start, and the app works as before without push.
+/// Android reads android/app/google-services.json. iOS gets the same values at build time
+/// (`--dart-define-from-file=env/firebase-ios.json`, see [_iosOptions]) and Firebase needs the team's APNs key.
+/// Without them Firebase does not start, and the app works as before without push.
 class PushService extends GetxService {
   final GetStorage _box = GetStorage();
   bool _ready = false;
@@ -29,17 +30,28 @@ class PushService extends GetxService {
     _ => null,
   };
 
+  static bool get _ios => defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// The values of Firebase's GoogleService-Info.plist. Empty in a build made without the env file.
+  static const FirebaseOptions _iosOptions = FirebaseOptions(
+    apiKey: String.fromEnvironment('FIREBASE_IOS_API_KEY'),
+    appId: String.fromEnvironment('FIREBASE_IOS_APP_ID'),
+    messagingSenderId: String.fromEnvironment('FIREBASE_SENDER_ID'),
+    projectId: String.fromEnvironment('FIREBASE_PROJECT_ID'),
+  );
+
   Future<void> init(Rxn<AppUser> user) async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    if (kIsWeb || (!_ios && defaultTargetPlatform != TargetPlatform.android)) return;
+    if (_ios && _iosOptions.appId.isEmpty) return;
     try {
-      await Firebase.initializeApp();
+      await Firebase.initializeApp(options: _ios ? _iosOptions : null);
     } catch (e) {
-      debugPrint('Push off (no google-services.json?): $e');
+      debugPrint('Push off (no Firebase config?): $e');
       return;
     }
     _ready = true;
 
-    // In the foreground Android shows nothing by itself, so show it in the app.
+    // In the foreground neither Android nor iOS shows anything by itself, so show it in the app.
     FirebaseMessaging.onMessage.listen((RemoteMessage m) {
       Get.find<NotificationService>().refresh();
       final String? route = _routeFor(m);
@@ -67,13 +79,24 @@ class PushService extends GetxService {
     try {
       if (old != null && old != topic) await FirebaseMessaging.instance.unsubscribeFromTopic(old);
       if (topic != null) {
-        await FirebaseMessaging.instance.requestPermission(); // Android 13+ asks once
+        await FirebaseMessaging.instance.requestPermission(); // Android 13+ and iOS ask once
+        if (_ios && !await _apnsReady()) return; // not saved as subscribed: tried again at next start
         await FirebaseMessaging.instance.subscribeToTopic(topic);
       }
       await _box.write('pushTopic', topic);
     } catch (e) {
       debugPrint('Push topic sync failed: $e'); // offline: tried again at next start
     }
+  }
+
+  /// iOS can subscribe to a topic only once Apple has given the phone its push token, which takes a moment
+  /// after the permission prompt. False on the simulator, or when the student refused notifications.
+  static Future<bool> _apnsReady() async {
+    for (int i = 0; i < 10; i++) {
+      if (await FirebaseMessaging.instance.getAPNSToken() != null) return true;
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+    return false;
   }
 
   /// The report (and its chat) a push is about, as the logged-in user opens it.

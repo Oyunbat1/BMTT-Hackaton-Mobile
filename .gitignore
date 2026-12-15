@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Firebase client config for iOS push (like android/app/google-services.json, kept out of git)
+/env/firebase-ios.json
