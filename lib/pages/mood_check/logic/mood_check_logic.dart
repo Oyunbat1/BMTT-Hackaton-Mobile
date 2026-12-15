@@ -15,8 +15,6 @@ class MoodCheckLogic extends GetxController {
   bool get isTeacher => Get.find<AuthService>().user.value?.role != UserRole.student;
 
   static const List<MoodOption> moods = <MoodOption>[
-    (id: 'calm', label: 'Тайван'),
-    (id: 'happy', label: 'Баяртай'),
     (id: 'worried', label: 'Санаа зовсон'),
     (id: 'angry', label: 'Ууртай'),
     (id: 'sad', label: 'Гунигтай'),
@@ -76,9 +74,7 @@ class MoodCheckLogic extends GetxController {
     try {
       final String answers =
           'Сэтгэл санааны шалгалтын хариулт. Өнөөдрийн мэдрэмж: $moodLabel. '
-          'Нөлөөлсөн зүйл: $factorLabel. Одоо хэрэгтэй зүйл: $needLabel.'
-          // A good day needs a kind word, not a psychologist.
-          '${feelsFine ? ' Мэдрэмж эерэг, тусламж хүсээгүй: зөвлөмж, сэтгэл зүйч санал болгох шаардлагагүй.' : ''}';
+          'Нөлөөлсөн зүйл: $factorLabel. Одоо хэрэгтэй зүйл: $needLabel.';
       final SupportContent content = await SupportContent.load();
       final GuideAi? ai = await askGuideAi(answers, content, teacher: isTeacher);
       // Answered again or left while waiting: drop the late reply.
@@ -105,9 +101,6 @@ class MoodCheckLogic extends GetxController {
     state.step.value = 1;
   }
 
-  bool get feelsFine =>
-      (state.mood.value == 'calm' || state.mood.value == 'happy') && state.need.value != 'talk_someone';
-
   static String _labelOf(List<MoodOption> list, String? id) =>
       list.where((MoodOption o) => o.id == id).firstOrNull?.label ?? '';
 
@@ -116,8 +109,6 @@ class MoodCheckLogic extends GetxController {
   String get needLabel => _labelOf(needs, state.need.value);
 
   String get _moodWord => switch (state.mood.value) {
-    'calm' => 'тайван',
-    'happy' => 'баяртай',
     'worried' => 'санаа зовсон',
     'angry' => 'ууртай',
     'sad' => 'гунигтай',

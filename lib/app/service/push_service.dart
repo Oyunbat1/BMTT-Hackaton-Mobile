@@ -101,33 +101,6 @@ class PushService extends GetxService {
     }
   }
 
-  /// What this phone knows about its own push setup, for the "Push төлөв" tile in Settings. Subscribes
-  /// again first, so the answer is current. The FCM token lets Firebase's console send a test to this phone alone.
-  // ponytail: plain English text for testers. Remove the tile before a store release.
-  Future<String> status() async {
-    final AppUser? user = Get.find<AuthService>().user.value;
-    if (!_ready) return 'Firebase: NOT started\nReason: ${lastError.isEmpty ? 'platform without push' : lastError}';
-    await sync(user);
-    final FirebaseMessaging fm = FirebaseMessaging.instance;
-    final List<String> out = <String>['Firebase: started'];
-    Future<void> line(String label, Future<String> Function() read) async {
-      try {
-        out.add('$label: ${await read().timeout(const Duration(seconds: 10))}');
-      } catch (e) {
-        out.add('$label: ERROR $e');
-      }
-    }
-
-    await line('Permission', () async => (await fm.getNotificationSettings()).authorizationStatus.name);
-    if (_ios) await line('APNs token', () async => await fm.getAPNSToken() == null ? 'NONE' : 'received');
-    // ignore: deprecated_member_use (the replacement is an event stream; one read is enough here)
-    await line('FCM token', () async => await fm.getToken() ?? 'NONE');
-    out.add('Topic wanted: ${topicFor(user) ?? '-'}');
-    out.add('Topic subscribed: ${_box.read<String>('pushTopic') ?? '-'}');
-    out.add('Last error: ${lastError.isEmpty ? '-' : lastError}');
-    return out.join('\n');
-  }
-
   /// iOS can subscribe to a topic only once Apple has given the phone its push token, which takes a moment
   /// after the permission prompt. False on the simulator, or when the student refused notifications.
   static Future<bool> _apnsReady() async {

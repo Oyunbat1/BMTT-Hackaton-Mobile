@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../../app/model/user_model.dart';
-import '../../../app/service/push_service.dart';
 import '../../../app/service/sos_prefs.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widget/logout_dialog.dart';
@@ -20,27 +18,6 @@ class SettingsView extends GetView<SettingsLogic> {
     if (!await confirmLogout(context)) return;
     await controller.logout();
     SettingsPages.goLogin();
-  }
-
-  /// Testers' check: what this phone knows about its push setup, with a copy button.
-  static Future<void> _pushStatus() async {
-    Get.dialog<void>(const Center(child: CircularProgressIndicator()), barrierDismissible: false);
-    final String text = await Get.find<PushService>().status();
-    Get.back<void>(); // loading
-    await Get.dialog<void>(
-      AlertDialog(
-        backgroundColor: Colors.white,
-        title: const Text('Push төлөв'),
-        content: SingleChildScrollView(child: SelectableText(text, style: const TextStyle(fontSize: 12))),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Clipboard.setData(ClipboardData(text: text)),
-            child: const Text('Хуулах'),
-          ),
-          TextButton(onPressed: () => Get.back<void>(), child: const Text('Хаах')),
-        ],
-      ),
-    );
   }
 
   @override
@@ -88,7 +65,6 @@ class SettingsView extends GetView<SettingsLogic> {
         ),
       _Tile(Icons.menu_book_outlined, 'Аппын заавар', 'PDF заавар нээх', SettingsPages.openGuide),
       _Tile(Icons.shield_outlined, 'Нууцлал ба мэдээлэл', 'Аюулгүй байдлын тайлбар', SettingsSheets.privacy),
-      _Tile(Icons.notifications_active_outlined, 'Push төлөв', 'Мэдэгдлийн оношилгоо', _pushStatus),
       _Tile(Icons.logout_rounded, 'Гарах', 'Системээс гарах', () => _confirmLogout(context)),
     ];
 
