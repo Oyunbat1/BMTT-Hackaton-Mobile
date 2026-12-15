@@ -102,7 +102,7 @@ abstract class AppPages {
       name: Routes.management,
       page: () => const ManagementView(),
       binding: ManagementBinding(),
-      middlewares: <GetMiddleware>[AuthMiddleware()],
+      middlewares: <GetMiddleware>[StaffOnlyMiddleware()],
     ),
   ];
 }

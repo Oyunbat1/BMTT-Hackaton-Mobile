@@ -8,5 +8,7 @@ class StaffHomePages {
     await Get.toNamed<void>(Routes.staffInbox, arguments: filter);
   }
 
+  static void openManagement() => Get.toNamed<void>(Routes.management);
+
   static void openMoodCheck() => Get.toNamed<void>(Routes.moodCheck);
 }

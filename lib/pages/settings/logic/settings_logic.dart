@@ -1,13 +1,16 @@
 import 'dart:typed_data';
 
+import 'package:flutter/material.dart' show Colors;
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../app/model/user_model.dart';
 import '../../../app/service/api_client.dart';
 import '../../../app/service/auth_service.dart';
 import '../../../app/service/biometric_service.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../app/widget/app_feedback.dart';
 import '../../auth/logic/auth_logic.dart';
 import '../state/settings_state.dart';
@@ -47,16 +50,44 @@ class SettingsLogic extends GetxController {
     }
   }
 
-  /// Students only. The picker already shrinks the photo to 512 px, so uploads stay small.
+  /// Students only. Pick, then crop to a square (shown as a circle); the cropper shrinks it to 512 px.
   Future<void> pickAvatar(ImageSource source) async {
-    final XFile? file;
+    final CroppedFile? file;
     try {
-      file = await ImagePicker().pickImage(source: source, maxWidth: 512, maxHeight: 512, imageQuality: 82);
+      final XFile? picked = await ImagePicker().pickImage(source: source, maxWidth: 1600, maxHeight: 1600);
+      if (picked == null) return; // cancelled
+      file = await ImageCropper().cropImage(
+        sourcePath: picked.path,
+        aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+        maxWidth: 512,
+        maxHeight: 512,
+        compressQuality: 82,
+        uiSettings: <PlatformUiSettings>[
+          AndroidUiSettings(
+            toolbarTitle: 'Зураг тайрах',
+            toolbarColor: AppColors.primary,
+            toolbarWidgetColor: Colors.white,
+            activeControlsWidgetColor: AppColors.primary,
+            cropStyle: CropStyle.circle,
+            lockAspectRatio: true,
+            hideBottomControls: true,
+          ),
+          IOSUiSettings(
+            title: 'Зураг тайрах',
+            doneButtonTitle: 'Болсон',
+            cancelButtonTitle: 'Болих',
+            cropStyle: CropStyle.circle,
+            aspectRatioLockEnabled: true,
+            resetAspectRatioEnabled: false,
+            aspectRatioPickerButtonHidden: true,
+          ),
+        ],
+      );
     } catch (_) {
       AppFeedback.error('Зураг нээж чадсангүй. Тохиргоонд камер, зургийн сангийн зөвшөөрлөө шалгана уу.');
       return;
     }
-    if (file == null) return; // cancelled
+    if (file == null) return; // cancelled in the cropper
     final Uint8List bytes = await file.readAsBytes();
     final String type = bytes.isNotEmpty && bytes[0] == 0x89 ? 'image/png' : 'image/jpeg';
     state.avatarBusy.value = true;
@@ -69,6 +100,22 @@ class SettingsLogic extends GetxController {
     } finally {
       state.avatarBusy.value = false;
     }
+  }
+
+  /// Saves the phone number or the contact email ("" clears it). Returns an error to show, or null.
+  Future<String?> saveContact(String key, String value) async {
+    final String v = value.trim();
+    if (key == 'phone' && !RegExp(r'^(\+?\d{8,15})?$').hasMatch(v)) return 'Утасны дугаараа зөв оруулна уу (8 орон)';
+    if (key == 'contactEmail' && v.isNotEmpty && !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v)) {
+      return 'И-мэйл хаягаа зөв оруулна уу';
+    }
+    try {
+      await _api.patch('/me', <String, dynamic>{key: v});
+    } on ApiException catch (e) {
+      return e.message;
+    }
+    state.profile.value = <String, dynamic>{...?state.profile.value, key: v.isEmpty ? null : v};
+    return null;
   }
 
   Future<void> removeAvatar() async {

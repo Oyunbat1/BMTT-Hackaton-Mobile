@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -8,6 +8,7 @@ import '../../../app/model/report_model.dart';
 import '../../../app/routes/app_routes.dart';
 import '../../../app/service/api_client.dart';
 import '../../../app/service/report_service.dart';
+import '../../../app/service/sos_prefs.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widget/emergency_call_bar.dart';
 
@@ -36,7 +37,7 @@ class StudentHomePages {
   static Future<void> confirmEmergency({int seconds = 5}) async {
     if (_counting) return;
     _counting = true;
-    HapticFeedback.heavyImpact();
+    SosPrefs.buzz(300);
     final bool? cancelled =
         await Get.dialog<bool>(
           AlertDialog(
@@ -68,14 +69,19 @@ class StudentHomePages {
     if (cancelled == false) await showEmergency();
   }
 
-  /// The 5 s hold sends a high-severity report to the school inbox (same API as the help form).
+  /// The hold (or one tap, see Settings) sends a high-severity report to the school inbox (same API as the help form).
   /// The dialog only says "sent" after the server confirmed it; otherwise it says "not sent" and offers the call.
   static Future<void> showEmergency() async {
     Get.dialog<void>(const Center(child: CircularProgressIndicator()), barrierDismissible: false);
     CreatedReport? sent;
     String error = 'Холболт амжилтгүй боллоо.';
+    final SosPrefs prefs = Get.find<SosPrefs>();
+    final Position? at = await prefs.position();
     try {
       sent = await Get.find<ReportService>().create(
+        latitude: at?.latitude,
+        longitude: at?.longitude,
+        accuracy: at?.accuracy,
         category: 'physical',
         severity: 'high',
         description: 'ЯАРАЛТАЙ ДОХИО: сурагч яаралтай тусламжийн товч дарсан.',
@@ -86,6 +92,10 @@ class StudentHomePages {
       error = e.message;
     } catch (_) {}
     Get.back<void>(); // loading
+    if (sent != null) {
+      SosPrefs.buzz(400);
+      prefs.play(prefs.sentSound.value);
+    }
     await Get.dialog<void>(
       AlertDialog(
         backgroundColor: Colors.white,
@@ -102,7 +112,7 @@ class StudentHomePages {
             Text(
               sent == null
                   ? '$error Аюултай байвал доорх дугаар руу ШУУД залгана уу.'
-                  : 'Сургуулийн захиргаанд очлоо (${sent.refCode}). '
+                  : 'Сургуулийн захиргаанд очлоо (${sent.refCode})${at == null ? '' : ', таны байршлын хамт'}. '
                         'Аюултай байвал доорх дугаар руу ШУУД залгана уу.',
             ),
             const SizedBox(height: 16),
@@ -112,5 +122,6 @@ class StudentHomePages {
         actions: <Widget>[TextButton(onPressed: () => Get.back<void>(), child: const Text('Хаах'))],
       ),
     );
+    prefs.play('none'); // dialog closed: stop the sound
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../app/model/user_model.dart';
+import '../../../app/service/sos_prefs.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widget/logout_dialog.dart';
 import '../../../app/widget/page_title_bar.dart';
@@ -22,6 +23,7 @@ class SettingsView extends GetView<SettingsLogic> {
   @override
   Widget build(BuildContext context) {
     final AppUser? user = controller.user;
+    final SosPrefs prefs = Get.find<SosPrefs>();
     // A function so the Obx below rebuilds it when the biometric switch changes.
     List<_Tile> tiles() => <_Tile>[
       _Tile(
@@ -35,8 +37,16 @@ class SettingsView extends GetView<SettingsLogic> {
         _Tile(
           Icons.gpp_maybe_outlined,
           'Яаралтай тусламжийн товч',
-          '5 секунд',
+          SosPrefs.holdLabel(prefs.holdSeconds.value),
           SettingsSheets.emergencyButton,
+          danger: true,
+        )
+      else
+        _Tile(
+          Icons.volume_up_outlined,
+          'Яаралтай дохионы дуу',
+          SosPrefs.sounds[prefs.alertSound.value] ?? '',
+          SettingsSheets.alertSound,
           danger: true,
         ),
       if (controller.bio.available)

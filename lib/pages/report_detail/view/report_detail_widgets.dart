@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app/model/report_model.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widget/app_feedback.dart';
 
 final DateFormat _time = DateFormat('yyyy.MM.dd · HH:mm');
 
@@ -43,13 +45,37 @@ class DetailPanel extends StatelessWidget {
 
 /// "label ........ value" row.
 class InfoLine extends StatelessWidget {
-  const InfoLine(this.label, this.value, {super.key});
+  const InfoLine(this.label, this.value, {super.key, this.onTap});
 
   final String label;
   final String value;
 
+  /// Makes the value a link (a phone number that dials).
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
+    if (onTap != null) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 2),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+            ),
+            TextButton.icon(
+              onPressed: onTap,
+              icon: const Icon(Icons.call_rounded, size: 16),
+              label: Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                minimumSize: const Size(48, 44),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: MergeSemantics(
@@ -129,52 +155,143 @@ class TimelineStep extends StatelessWidget {
 
 /// A chat message: the student's on the right in blue, staff on the left.
 class MessageBubble extends StatelessWidget {
-  const MessageBubble({super.key, required this.message});
+  const MessageBubble({super.key, required this.message, this.onReact});
 
   final ReportMessage message;
+
+  /// Null hides the reactions in the long-press menu (closed report, read-only level).
+  final void Function(ReportMessage message, String emoji)? onReact;
+
+  static const List<String> reactions = <String>['👍', '❤️', '😂', '😮', '😢', '🙏'];
+
+  /// Long press: reactions on top, then "copy".
+  void _menu() {
+    Get.bottomSheet<void>(
+      SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Material(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (onReact != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: <Widget>[
+                        for (final String e in reactions)
+                          Semantics(
+                            button: true,
+                            selected: message.reaction == e,
+                            label: 'Хариу үйлдэл $e',
+                            child: InkResponse(
+                              onTap: () {
+                                Get.back<void>();
+                                onReact!(message, e);
+                              },
+                              radius: 28,
+                              child: Container(
+                                width: 48,
+                                height: 48,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: message.reaction == e ? const Color(0xFFE6EEFF) : null,
+                                ),
+                                child: Text(e, style: const TextStyle(fontSize: 26)),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ListTile(
+                  leading: const Icon(Icons.copy_rounded, color: AppColors.primary),
+                  title: const Text('Хуулах', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  onTap: () {
+                    Clipboard.setData(ClipboardData(text: message.body));
+                    Get.back<void>();
+                    AppFeedback.success('Хуулагдлаа');
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final bool mine = message.isMine;
+    final String? reaction = message.reaction;
     return Semantics(
-      label: '${message.senderLabel}: ${message.body}. ${_time.format(message.createdAt)}',
+      label:
+          '${message.senderLabel}: ${message.body}. ${_time.format(message.createdAt)}'
+          '${reaction == null ? '' : '. Хариу үйлдэл $reaction'}',
+      hint: 'Удаан дарвал хуулах, хариу үйлдэл үзүүлэх цэс нээгдэнэ',
+      onLongPress: _menu,
       excludeSemantics: true,
-      child: Align(
-        alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 10),
-          constraints: const BoxConstraints(maxWidth: 300),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: mine ? AppColors.primary : const Color(0xFFF1F4FA),
-            borderRadius: BorderRadius.only(
-              topLeft: const Radius.circular(18),
-              topRight: const Radius.circular(18),
-              bottomLeft: Radius.circular(mine ? 18 : 4),
-              bottomRight: Radius.circular(mine ? 4 : 18),
-            ),
-          ),
+      child: GestureDetector(
+        onLongPress: _menu,
+        child: Align(
+          alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                message.senderLabel,
-                style: TextStyle(
-                  color: mine ? Colors.white : AppColors.textMuted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+              Container(
+                margin: EdgeInsets.only(bottom: reaction == null ? 10 : 2),
+                constraints: const BoxConstraints(maxWidth: 300),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: mine ? AppColors.primary : const Color(0xFFF1F4FA),
+                  borderRadius: BorderRadius.only(
+                    topLeft: const Radius.circular(18),
+                    topRight: const Radius.circular(18),
+                    bottomLeft: Radius.circular(mine ? 18 : 4),
+                    bottomRight: Radius.circular(mine ? 4 : 18),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      message.senderLabel,
+                      style: TextStyle(
+                        color: mine ? Colors.white : AppColors.textMuted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      message.body,
+                      style: TextStyle(color: mine ? Colors.white : AppColors.text, fontSize: 14, height: 1.35),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _time.format(message.createdAt),
+                      style: TextStyle(color: mine ? Colors.white : AppColors.hint, fontSize: 12),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                message.body,
-                style: TextStyle(color: mine ? Colors.white : AppColors.text, fontSize: 14, height: 1.35),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                _time.format(message.createdAt),
-                style: TextStyle(color: mine ? Colors.white : AppColors.hint, fontSize: 12),
-              ),
+              if (reaction != null)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Text(reaction, style: const TextStyle(fontSize: 15)),
+                ),
             ],
           ),
         ),
@@ -204,9 +321,10 @@ class TimelinePanel extends StatelessWidget {
 
 /// "Харилцан яриа": the message thread. Shared by the student and staff screens.
 class ConversationPanel extends StatelessWidget {
-  const ConversationPanel({super.key, required this.messages, this.otherTyping = false});
+  const ConversationPanel({super.key, required this.messages, this.otherTyping = false, this.onReact});
 
   final List<ReportMessage> messages;
+  final void Function(ReportMessage message, String emoji)? onReact;
 
   /// The other side is typing: shows a "Бичиж байна…" bubble under the thread.
   final bool otherTyping;
@@ -220,7 +338,7 @@ class ConversationPanel extends StatelessWidget {
         children: <Widget>[
           if (messages.isEmpty && !otherTyping)
             const Text('Одоогоор мессеж алга.', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
-          for (final ReportMessage m in messages) MessageBubble(message: m),
+          for (final ReportMessage m in messages) MessageBubble(message: m, onReact: onReact),
           if (otherTyping) const TypingBubble(),
         ],
       ),

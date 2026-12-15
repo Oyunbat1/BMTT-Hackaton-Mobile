@@ -47,6 +47,8 @@ dependencies:
   image_picker: ^1.2.4
   record: ^7.2.0
   audioplayers: ^6.8.1
+  geolocator: ^14.2.0
+  image_cropper: ^12.2.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -74,6 +76,7 @@ flutter:
   assets:
     - assets/data/
     - assets/images/
+    - assets/sounds/
 
   # Noto Sans (SIL OFL, see assets/fonts/OFL.txt): one variable file with every weight, and it
   # includes all Mongolian Cyrillic letters (Ө ө Ү ү). Bundled so it works offline.

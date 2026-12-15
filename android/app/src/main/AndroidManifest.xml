@@ -5,6 +5,11 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Voice recordings attached to a report. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Countdown and "alert sent" vibration of the emergency button. -->
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <!-- GPS position sent with an emergency alert, only when the student turns it on in Settings. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <application
         android:label="HeyBro!"
         android:name="${applicationName}"
@@ -30,7 +35,14 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- App shortcut "SOS илгээх" (long-press the icon). -->
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
         </activity>
+        <!-- Crop screen of the profile photo (image_cropper). -->
+        <activity
+            android:name="com.yalantis.ucrop.UCropActivity"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"/>
         <!-- Quick Settings tile: swipe down, tap "SOS илгээх". -->
         <service
             android:name=".SosTileService"

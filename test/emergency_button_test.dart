@@ -6,11 +6,12 @@ import 'package:sos_app/app/widget/hearme_nav_bar.dart';
 
 void main() {
   testWidgets('hold buzzes on touch, every second, and with a full buzz when triggered', (WidgetTester t) async {
-    final List<String> haptics = <String>[];
-    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (MethodCall call) async {
-      if (call.method == 'HapticFeedback.vibrate') {
-        haptics.add((call.arguments as String?) ?? 'HapticFeedbackType.vibrate');
-      }
+    // Tests run as Android, where the button vibrates through MainActivity (milliseconds).
+    final List<int> buzzes = <int>[];
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('heybro/sos'), (
+      MethodCall call,
+    ) async {
+      if (call.method == 'vibrate') buzzes.add(call.arguments as int);
       return null;
     });
     int triggered = 0;
@@ -26,16 +27,32 @@ void main() {
 
     final TestGesture g = await t.startGesture(t.getCenter(find.byType(EmergencyButton)));
     await t.pump();
-    expect(haptics, <String>['HapticFeedbackType.mediumImpact']);
+    expect(buzzes, <int>[40]);
 
     await t.pump(const Duration(milliseconds: 1100)); // frames arrive about every second here
     await t.pump(const Duration(milliseconds: 1000));
-    expect(haptics.where((String h) => h == 'HapticFeedbackType.heavyImpact').length, 2);
+    expect(buzzes.where((int ms) => ms == 90).length, 2);
 
     await t.pump(const Duration(seconds: 4));
     await g.up();
     expect(triggered, 1);
-    expect(haptics.last, 'HapticFeedbackType.vibrate');
+    expect(buzzes.last, 600);
+  });
+
+  testWidgets('zero seconds: one tap triggers at once', (WidgetTester t) async {
+    int triggered = 0;
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: EmergencyButton(seconds: 0, onTriggered: () => triggered++, onShortPress: () {}),
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.byType(EmergencyButton));
+    expect(triggered, 1);
+    expect(find.text('Нэг товш'), findsOneWidget);
   });
 
   testWidgets('bigger button still fits the nav bar on a narrow phone', (WidgetTester t) async {

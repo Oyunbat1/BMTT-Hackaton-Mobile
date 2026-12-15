@@ -95,6 +95,7 @@ class ReportDetailView extends GetView<ReportDetailLogic> {
                 ConversationPanel(
                   messages: controller.state.messages.toList(),
                   otherTyping: controller.state.otherTyping.value,
+                  onReact: controller.canWrite ? controller.react : null,
                 ),
               ],
             ),

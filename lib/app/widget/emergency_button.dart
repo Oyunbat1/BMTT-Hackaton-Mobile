@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-
+import '../service/sos_prefs.dart';
 import '../theme/app_theme.dart';
 
-/// Press and hold for [seconds] to trigger. Releasing early cancels.
+/// Press and hold for [seconds] to trigger. Releasing early cancels. With 0 seconds one tap triggers.
 class EmergencyButton extends StatefulWidget {
   const EmergencyButton({super.key, required this.onTriggered, required this.onShortPress, this.seconds = 5});
 
@@ -23,7 +22,7 @@ class _EmergencyButtonState extends State<EmergencyButton> with SingleTickerProv
         )
         ..addStatusListener((AnimationStatus status) {
           if (status == AnimationStatus.completed) {
-            HapticFeedback.vibrate(); // full motor buzz (works even when touch feedback is off): alert going out
+            SosPrefs.buzz(600); // long buzz: alert going out
             _hold.reset();
             widget.onTriggered();
           }
@@ -36,7 +35,7 @@ class _EmergencyButtonState extends State<EmergencyButton> with SingleTickerProv
   void _tick() {
     if (!_hold.isAnimating) return;
     final int second = (_hold.value * widget.seconds).floor();
-    if (second > _lastSecond) HapticFeedback.heavyImpact();
+    if (second > _lastSecond) SosPrefs.buzz(90);
     _lastSecond = second;
   }
 
@@ -63,7 +62,12 @@ class _EmergencyButtonState extends State<EmergencyButton> with SingleTickerProv
       excludeSemantics: true,
       child: Listener(
         onPointerDown: (_) {
-          HapticFeedback.mediumImpact(); // touch registered
+          if (widget.seconds == 0) {
+            SosPrefs.buzz(600);
+            widget.onTriggered();
+            return;
+          }
+          SosPrefs.buzz(40); // touch registered
           _lastSecond = 0;
           _hold.forward(from: 0);
         },
@@ -112,7 +116,7 @@ class _EmergencyButtonState extends State<EmergencyButton> with SingleTickerProv
               ),
             ),
             Text(
-              '${widget.seconds} секунд дар',
+              widget.seconds == 0 ? 'Нэг товш' : '${widget.seconds} секунд дар',
               style: const TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w600),
             ),
           ],

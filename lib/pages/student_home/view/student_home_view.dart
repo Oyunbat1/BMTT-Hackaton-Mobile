@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../app/service/sos_prefs.dart';
 import '../../../app/widget/app_feedback.dart';
 import '../../../app/widget/emergency_button.dart';
 import '../../../app/widget/hearme_nav_bar.dart';
@@ -20,6 +21,8 @@ class StudentHomeView extends GetView<StudentHomeLogic> {
     NavItem('Боломж', Icons.grid_view_outlined, Icons.grid_view_rounded),
     NavItem('Тохиргоо', Icons.settings_outlined, Icons.settings_rounded),
   ];
+
+  SosPrefs get _prefs => Get.find<SosPrefs>();
 
   @override
   Widget build(BuildContext context) {
@@ -41,9 +44,12 @@ class StudentHomeView extends GetView<StudentHomeLogic> {
           items: _items,
           index: controller.state.tab.value,
           onSelect: controller.selectTab,
+          // Keyed by the hold time, so a change in Settings rebuilds the button's timer.
           center: EmergencyButton(
+            key: ValueKey<int>(_prefs.holdSeconds.value),
+            seconds: _prefs.holdSeconds.value,
             onTriggered: StudentHomePages.showEmergency,
-            onShortPress: () => StudentHomePages.showHoldHint(5),
+            onShortPress: () => StudentHomePages.showHoldHint(_prefs.holdSeconds.value),
           ),
         ),
       ),

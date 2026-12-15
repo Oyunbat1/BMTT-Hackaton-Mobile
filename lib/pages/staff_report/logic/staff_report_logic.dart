@@ -80,6 +80,11 @@ class StaffReportLogic extends GetxController {
     }
   }
 
+  void react(ReportMessage message, String emoji) {
+    final int? id = reportId;
+    if (id != null) _reports.react(id, message, emoji, state.messages);
+  }
+
   /// Tells the other side "typing", at most every 3 s while there is text.
   void _pingTyping() {
     final int? id = reportId;

@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
+import '../service/sos_prefs.dart';
 import '../theme/app_theme.dart';
 
 /// Banner for a push that arrives while the app is open (Android shows nothing by itself then).
-/// Urgent ones (an SOS) are red, buzz once and stay longer.
+/// Urgent ones (an SOS) are red, vibrate, play the chosen sound and stay longer.
 abstract class PushBanner {
   static void show({required String title, String? refCode, bool urgent = false, VoidCallback? onOpen}) {
-    if (urgent) HapticFeedback.heavyImpact();
+    if (urgent) {
+      SosPrefs.buzz(600);
+      final SosPrefs prefs = Get.find<SosPrefs>();
+      prefs.play(prefs.alertSound.value);
+    }
     Get.closeAllSnackbars();
     final Color accent = urgent ? AppColors.sos : AppColors.primary;
     void open() {

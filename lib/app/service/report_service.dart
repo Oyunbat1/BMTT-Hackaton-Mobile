@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:get/get.dart';
 
 import '../model/report_model.dart';
+import '../widget/app_feedback.dart';
 import 'api_client.dart';
 
 /// Report calls to the backend. The server scopes every result to the logged-in role.
@@ -26,6 +27,9 @@ class ReportService extends GetxService {
     required String description,
     required String targetLevel,
     required bool isAnonymous,
+    double? latitude,
+    double? longitude,
+    double? accuracy,
   }) async {
     final Map<String, dynamic> data = await _api.post('/reports', <String, dynamic>{
       'category': category,
@@ -33,6 +37,11 @@ class ReportService extends GetxService {
       'description': description,
       'targetLevel': targetLevel,
       'isAnonymous': isAnonymous,
+      if (latitude != null && longitude != null) ...<String, dynamic>{
+        'latitude': latitude,
+        'longitude': longitude,
+        'accuracy': ?accuracy,
+      },
     });
     return CreatedReport(id: data['id'] as int, refCode: data['refCode'] as String);
   }
@@ -92,7 +101,7 @@ class ReportService extends GetxService {
       try {
         final (:List<ReportMessage> messages, :bool typing) = await chat(id);
         final List<ReportMessage> fresh = messages;
-        final bool changed = fresh.length != into.length || (fresh.isNotEmpty && fresh.last.id != into.last.id);
+        final bool changed = _signature(fresh) != _signature(into);
         if (changed && !paused()) into.assignAll(fresh);
         otherTyping.value = typing;
       } on ApiException {
@@ -101,6 +110,22 @@ class ReportService extends GetxService {
         inFlight = false;
       }
     });
+  }
+
+  /// Ids and reactions: what makes a polled thread different from the one on screen.
+  static String _signature(List<ReportMessage> list) =>
+      list.map((ReportMessage m) => '${m.id}${m.reaction ?? ''}').join(',');
+
+  /// Puts [emoji] on a message (the same emoji again takes it off), then refreshes [into].
+  Future<void> react(int id, ReportMessage message, String emoji, RxList<ReportMessage> into) async {
+    try {
+      await _api.patch('/reports/$id/messages/${message.id}', <String, dynamic>{
+        'reaction': message.reaction == emoji ? null : emoji,
+      });
+      into.assignAll(await messages(id));
+    } on ApiException catch (e) {
+      AppFeedback.error(e.message);
+    }
   }
 
   Future<void> sendMessage(int id, String body) async {

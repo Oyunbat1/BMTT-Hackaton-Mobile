@@ -72,11 +72,21 @@ const Color homeBodyColor = Color(0xFF4D5E82);
 /// A large home card: title, two lines of text, an illustration fading in from the right, and a cap
 /// of snow on top. Shrinks slightly while pressed. Read by screen readers as one button.
 class HomeCard extends StatefulWidget {
-  const HomeCard({super.key, required this.title, required this.subtitle, required this.art, required this.onTap});
+  const HomeCard({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.art,
+    required this.onTap,
+    this.icon,
+  });
 
   final String title;
   final String subtitle;
   final HomeArt art;
+
+  /// Drawn instead of the illustration (the Боломж cards); the card keeps [art]'s colours.
+  final IconData? icon;
   final VoidCallback onTap;
 
   @override
@@ -93,6 +103,7 @@ class _HomeCardState extends State<HomeCard> {
   @override
   Widget build(BuildContext context) {
     final BorderRadius radius = BorderRadius.circular(28);
+    final Color accent = widget.art.shadow.withValues(alpha: 1);
     return Semantics(
       button: true,
       label: '${widget.title}. ${widget.subtitle}',
@@ -107,7 +118,8 @@ class _HomeCardState extends State<HomeCard> {
           scale: _pressed ? 0.985 : 1,
           duration: const Duration(milliseconds: 150),
           child: Container(
-            height: 138,
+            // At least 138 tall; grows when large text needs more lines.
+            constraints: const BoxConstraints(minHeight: 138),
             decoration: BoxDecoration(
               borderRadius: radius,
               border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
@@ -124,62 +136,94 @@ class _HomeCardState extends State<HomeCard> {
               child: Stack(
                 children: <Widget>[
                   const Positioned(top: 0, left: 0, right: 0, child: SnowEdge()),
-                  Positioned(
-                    top: 0,
-                    bottom: 0,
-                    right: 0,
-                    child: LayoutBuilder(
-                      builder: (BuildContext context, BoxConstraints _) {
-                        final double width = (MediaQuery.sizeOf(context).width * 0.42).clamp(0, 164).toDouble();
-                        return ShaderMask(
-                          blendMode: BlendMode.dstIn,
-                          shaderCallback: (Rect r) => const LinearGradient(
-                            colors: <Color>[Color(0x00000000), Color(0x6B000000), Color(0xFF000000), Color(0xFF000000)],
-                            stops: <double>[0, 0.2, 0.44, 1],
-                          ).createShader(r),
-                          child: SvgPicture.string(
-                            widget.art.svg,
-                            width: width,
-                            height: 138,
-                            fit: BoxFit.cover,
-                            alignment: Alignment.centerRight,
-                            excludeFromSemantics: true,
+                  if (widget.icon != null)
+                    Positioned(
+                      top: 0,
+                      bottom: 0,
+                      right: 22,
+                      child: Center(
+                        child: Container(
+                          width: 104,
+                          height: 104,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(shape: BoxShape.circle, color: accent.withValues(alpha: 0.16)),
+                          child: Container(
+                            width: 76,
+                            height: 76,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withValues(alpha: 0.85),
+                              border: Border.all(color: Colors.white),
+                            ),
+                            child: Icon(widget.icon, color: accent, size: 38),
                           ),
-                        );
-                      },
+                        ),
+                      ),
+                    )
+                  else
+                    Positioned(
+                      top: 0,
+                      bottom: 0,
+                      right: 0,
+                      child: LayoutBuilder(
+                        builder: (BuildContext context, BoxConstraints _) {
+                          final double width = (MediaQuery.sizeOf(context).width * 0.42).clamp(0, 164).toDouble();
+                          return ShaderMask(
+                            blendMode: BlendMode.dstIn,
+                            shaderCallback: (Rect r) => const LinearGradient(
+                              colors: <Color>[
+                                Color(0x00000000),
+                                Color(0x6B000000),
+                                Color(0xFF000000),
+                                Color(0xFF000000),
+                              ],
+                              stops: <double>[0, 0.2, 0.44, 1],
+                            ).createShader(r),
+                            child: SvgPicture.string(
+                              widget.art.svg,
+                              width: width,
+                              fit: BoxFit.cover,
+                              alignment: Alignment.centerRight,
+                              excludeFromSemantics: true,
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 20, 140, 20),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          widget.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: homeTitleColor,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                            height: 1.3,
-                            letterSpacing: -0.3,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 98),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            widget.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: homeTitleColor,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              height: 1.3,
+                              letterSpacing: -0.3,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          widget.subtitle,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: homeBodyColor,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w500,
-                            height: 1.4,
+                          const SizedBox(height: 6),
+                          Text(
+                            widget.subtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: homeBodyColor,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w500,
+                              height: 1.4,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ],

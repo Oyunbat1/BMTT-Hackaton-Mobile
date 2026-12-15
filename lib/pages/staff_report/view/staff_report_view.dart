@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/model/report_model.dart';
 import '../../../app/theme/app_theme.dart';
@@ -99,6 +100,7 @@ class StaffReportView extends GetView<StaffReportLogic> {
                 ConversationPanel(
                   messages: controller.state.messages.toList(),
                   otherTyping: controller.state.otherTyping.value,
+                  onReact: controller.canWrite ? controller.react : null,
                 ),
               ],
             ),
@@ -145,6 +147,12 @@ class StaffReportView extends GetView<StaffReportLogic> {
           ),
           const SizedBox(height: 6),
           InfoLine('Сурагч', report.studentName ?? 'Нэрээ нууцалсан'),
+          if (report.studentPhone != null)
+            InfoLine(
+              'Утас',
+              report.studentPhone!,
+              onTap: () => launchUrl(Uri(scheme: 'tel', path: report.studentPhone)),
+            ),
           InfoLine('Сургууль', report.schoolName),
           InfoLine('Төрөл', report.categoryLabel),
           InfoLine('Ноцтой байдал', report.severityLabel),
@@ -156,6 +164,17 @@ class StaffReportView extends GetView<StaffReportLogic> {
             const Text('Байршил', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
             const SizedBox(height: 2),
             Text(location, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+          ],
+          if (report.latitude != null && report.longitude != null) ...<Widget>[
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () => launchUrl(
+                Uri.parse('https://www.google.com/maps/search/?api=1&query=${report.latitude},${report.longitude}'),
+                mode: LaunchMode.externalApplication,
+              ),
+              icon: const Icon(Icons.location_on_outlined, size: 18),
+              label: const Text('Сурагчийн байршлыг газрын зураг дээр харах'),
+            ),
           ],
         ],
       ),

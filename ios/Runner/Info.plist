@@ -4,6 +4,8 @@
 <dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Профайл зургаа камераар авахад ашиглана.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Яаралтай дохиотой хамт байршлаа сургуульд илгээхэд ашиглана.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Гомдолдоо дуу бичлэг хавсаргахад ашиглана.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

@@ -23,10 +23,7 @@ abstract class Routes {
   static String staffReport(int id) => '/staff/report/$id';
   static const String management = '/management';
 
-  /// BEG and Ministry share the management dashboard; the server scopes what each one receives.
-  static String homeFor(AppUser user) => switch (user.role) {
-    UserRole.student => studentHome,
-    UserRole.school => staffHome,
-    UserRole.beg || UserRole.ministry => management,
-  };
+  /// School, BEG and Ministry share one staff home; the server scopes what each one receives.
+  /// BEG and Ministry also get the management dashboard, opened from that home.
+  static String homeFor(AppUser user) => user.isStudent ? studentHome : staffHome;
 }

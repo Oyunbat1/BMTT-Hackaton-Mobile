@@ -3,7 +3,9 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../app/model/user_model.dart';
+import '../../../app/service/sos_prefs.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widget/app_feedback.dart';
 import '../../../app/widget/user_avatar.dart';
 import '../logic/settings_logic.dart';
 
@@ -11,15 +13,25 @@ import '../logic/settings_logic.dart';
 abstract class SettingsSheets {
   static Future<void> account(SettingsLogic logic) => _show('Миний бүртгэл', _Account(logic));
 
-  static Future<void> emergencyButton() => _show(
-    'Яаралтай тусламжийн товч',
-    const _Paragraphs(<String>[
-      'Нүүр хуудасны улаан товчийг 5 секунд дарж байхад таны сургуулийн удирдлага руу яаралтай дохио шууд очно. '
-          'Утас секунд тутам чичирч тоолно, эрт тавьбал цуцлагдана.',
-      'Яаралтай дохио нэртэй илгээгдэнэ, ингэснээр сургууль тан руу хурдан хүрнэ.',
-      'Амь насанд аюултай үед 102 (цагдаа) эсвэл 108 (хүүхдийн тусламжийн утас) руу шууд залгаарай. '
-          'Эдгээр товч нэвтрээгүй, интернетгүй үед ч ажиллана.',
-    ]),
+  static Future<void> emergencyButton() => _show('Яаралтай тусламжийн товч', const _Emergency());
+
+  /// Staff: the sound of an urgent alert that arrives while the app is open.
+  static Future<void> alertSound() => _show(
+    'Яаралтай дохионы дуу',
+    Obx(() {
+      final SosPrefs prefs = Get.find<SosPrefs>();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _SoundPicker(prefs.alertSound.value, prefs.setAlertSound),
+          const SizedBox(height: 8),
+          const _Paragraphs(<String>[
+            'Апп нээлттэй үед яаралтай дохио ирэхэд энэ дуу тоглож, утас чичирнэ. '
+                'Апп хаалттай үед утасны мэдэгдлийн дуу тоглоно.',
+          ]),
+        ],
+      );
+    }),
   );
 
   static Future<void> privacy() => _show(
@@ -69,11 +81,146 @@ abstract class SettingsSheets {
   );
 }
 
+/// Hold time, location and sound of the red button. Everything is saved on this phone at once.
+class _Emergency extends StatelessWidget {
+  const _Emergency();
+
+  @override
+  Widget build(BuildContext context) {
+    final SosPrefs prefs = Get.find<SosPrefs>();
+    return Obx(() {
+      final int hold = prefs.holdSeconds.value;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const _Label('Дарах хугацаа'),
+          for (final int s in SosPrefs.holdChoices) _Option(SosPrefs.holdLabel(s), s == hold, () => prefs.setHold(s)),
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 6),
+            child: Text(
+              hold == 0
+                  ? 'Нэг товшиход дохио шууд илгээгдэнэ. Санамсаргүй дарахаас болгоомжлоорой.'
+                  : 'Утас секунд тутам чичирч тоолно, эрт тавьбал цуцлагдана.',
+              style: TextStyle(
+                color: hold == 0 ? AppColors.sosText : AppColors.textMuted,
+                fontSize: 12.5,
+                height: 1.45,
+              ),
+            ),
+          ),
+          const Divider(height: 20, color: AppColors.border),
+          // Own Material: the sheet's white box would hide the tile's ink.
+          Material(
+            type: MaterialType.transparency,
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: prefs.sendLocation.value,
+              onChanged: (bool on) async {
+                final String? error = await prefs.setLocation(on);
+                if (error != null) AppFeedback.error(error);
+              },
+              title: const Text('Байршлаа илгээх', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              subtitle: const Text(
+                'Яаралтай дохиотой хамт таны одоогийн байршил (GPS) сургуульд очно.',
+                style: TextStyle(color: AppColors.textMuted, fontSize: 12.5, height: 1.4),
+              ),
+            ),
+          ),
+          const Divider(height: 20, color: AppColors.border),
+          const _Label('Дохио илгээгдэх үеийн дуу'),
+          _SoundPicker(prefs.sentSound.value, prefs.setSentSound),
+          const SizedBox(height: 8),
+          const _Paragraphs(<String>[
+            'Яаралтай дохио нэртэй илгээгдэнэ, ингэснээр сургууль тан руу хурдан хүрнэ.',
+            'Амь насанд аюултай үед 102 (цагдаа) эсвэл 108 (хүүхдийн тусламжийн утас) руу шууд залгаарай. '
+                'Эдгээр товч нэвтрээгүй, интернетгүй үед ч ажиллана.',
+          ]),
+        ],
+      );
+    });
+  }
+}
+
+class _Label extends StatelessWidget {
+  const _Label(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Text(
+      text,
+      style: const TextStyle(color: AppColors.textMuted, fontSize: 13, fontWeight: FontWeight.w700),
+    ),
+  );
+}
+
+/// One row of a single-choice list.
+class _Option extends StatelessWidget {
+  const _Option(this.label, this.selected, this.onTap);
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            children: <Widget>[
+              Icon(
+                selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                color: selected ? AppColors.primary : AppColors.hint,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(fontSize: 15, fontWeight: selected ? FontWeight.w800 : FontWeight.w500),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Choosing a sound also plays it once.
+class _SoundPicker extends StatelessWidget {
+  const _SoundPicker(this.selected, this.onPick);
+
+  final String selected;
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: <Widget>[
+      for (final MapEntry<String, String> s in SosPrefs.sounds.entries)
+        _Option(s.value, s.key == selected, () => onPick(s.key)),
+    ],
+  );
+}
+
 class _Row extends StatelessWidget {
-  const _Row(this.label, this.value);
+  const _Row(this.label, this.value, {this.onEdit});
 
   final String label;
   final String value;
+
+  /// Shows a pencil: the user may change this field.
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -89,6 +236,19 @@ class _Row extends StatelessWidget {
           Expanded(
             child: Text(value, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
           ),
+          if (onEdit != null)
+            Semantics(
+              button: true,
+              label: '$label засах',
+              child: InkResponse(
+                onTap: onEdit,
+                radius: 24,
+                child: const Padding(
+                  padding: EdgeInsets.all(6),
+                  child: Icon(Icons.edit_outlined, size: 20, color: AppColors.primary),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -207,20 +367,80 @@ class _Account extends StatelessWidget {
           const SizedBox(height: 16),
           const Divider(height: 1, color: AppColors.border),
           const SizedBox(height: 6),
+          _Row('Нэр', user?.name ?? '—'),
+          _Row('И-мэйл', field('login')),
           _Row('Үүрэг', user?.role.label ?? '—'),
           if (user?.role != UserRole.ministry) _Row('Сургууль', field('school')),
           if (student) _Row('Анги', field('className')),
           if (user?.role == UserRole.beg) _Row('Боловсролын газар', field('beg')),
+          _Row(
+            'Утас',
+            field('phone'),
+            onEdit: p == null
+                ? null
+                : () => _edit(logic, 'phone', 'Утасны дугаар', p['phone'] as String?, TextInputType.phone),
+          ),
+          _Row(
+            'Холбоо барих и-мэйл',
+            field('contactEmail'),
+            onEdit: p == null
+                ? null
+                : () => _edit(
+                    logic,
+                    'contactEmail',
+                    'Холбоо барих и-мэйл',
+                    p['contactEmail'] as String?,
+                    TextInputType.emailAddress,
+                  ),
+          ),
           if (student) ...<Widget>[
             const SizedBox(height: 8),
             const Text(
-              'Нэр, анги, сургуулийн мэдээлэл сургуулийн бүртгэлээс автоматаар ирнэ. Зөвхөн профайл зургаа өөрчилж болно.',
+              'Нэр, анги, сургуулийн мэдээлэл сургуулийн бүртгэлээс автоматаар ирнэ. '
+              'Профайл зураг, утас, холбоо барих и-мэйлээ өөрөө өөрчилж болно.',
               style: TextStyle(color: AppColors.textMuted, fontSize: 12.5, height: 1.45),
             ),
           ],
         ],
       );
     });
+  }
+
+  /// One-field editor for the phone number or the contact email. Stays open until the server accepts.
+  static Future<void> _edit(SettingsLogic logic, String key, String title, String? current, TextInputType keyboard) {
+    final TextEditingController text = TextEditingController(text: current ?? '');
+    final RxnString error = RxnString();
+    final RxBool busy = false.obs;
+    Future<void> save() async {
+      busy.value = true;
+      error.value = await logic.saveContact(key, text.text);
+      busy.value = false;
+      if (error.value == null) {
+        Get.back<void>();
+        AppFeedback.success('Хадгалагдлаа');
+      }
+    }
+
+    return Get.dialog<void>(
+      Obx(
+        () => AlertDialog(
+          backgroundColor: Colors.white,
+          title: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+          content: TextField(
+            controller: text,
+            autofocus: true,
+            keyboardType: keyboard,
+            autocorrect: false,
+            onSubmitted: (_) => save(),
+            decoration: InputDecoration(errorText: error.value, errorMaxLines: 2, hintText: 'Хоосон орхиж болно'),
+          ),
+          actions: <Widget>[
+            TextButton(onPressed: () => Get.back<void>(), child: const Text('Болих')),
+            FilledButton(onPressed: busy.value ? null : save, child: const Text('Хадгалах')),
+          ],
+        ),
+      ),
+    );
   }
 
   static Future<void> _photoMenu(SettingsLogic logic, bool hasPhoto) async {

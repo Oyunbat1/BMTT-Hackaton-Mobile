@@ -10,7 +10,7 @@ import '../../staff_inbox/state/staff_inbox_state.dart';
 import '../logic/staff_home_logic.dart';
 import '../suite/staff_home_pages.dart';
 
-/// The school staff home, in the prototype's style: greeting, the incoming-requests card with real
+/// The staff home (school, BEG, Ministry), in the prototype's style: greeting, the incoming-requests card with real
 /// counts (shimmering while they load), a shortcut to open work, and the mood check.
 class StaffHomeTab extends GetView<StaffHomeLogic> {
   const StaffHomeTab({super.key, required this.user});
@@ -45,6 +45,17 @@ class StaffHomeTab extends GetView<StaffHomeLogic> {
                   Semantics(header: true, child: const Text('Ирсэн хүсэлтүүд', style: _section)),
                   const SizedBox(height: 10),
                   Obx(_incoming),
+                  // BEG and Ministry: the overview across schools (recurring issues, totals).
+                  if (user != null && user!.role != UserRole.school) ...<Widget>[
+                    const SizedBox(height: 12),
+                    const HomeCard(
+                      title: 'Удирдлагын хяналт',
+                      subtitle: 'Нийт тойм, давтагдаж буй асуудлууд',
+                      art: HomeArt.helpReport,
+                      icon: Icons.insights_rounded,
+                      onTap: StaffHomePages.openManagement,
+                    ),
+                  ],
                   const SizedBox(height: 20),
                   Semantics(header: true, child: const Text('Өөртөө', style: _section)),
                   const SizedBox(height: 10),

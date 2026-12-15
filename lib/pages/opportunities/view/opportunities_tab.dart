@@ -4,13 +4,12 @@ import 'package:get/get.dart';
 import '../../../app/widget/home_card.dart';
 import '../../../app/widget/load_error.dart';
 import '../../../app/widget/notification_button.dart';
-import '../../../app/widget/shimmer_box.dart';
 import '../logic/opportunities_logic.dart';
 import '../suite/opportunities_pages.dart';
 
 typedef _Entry = ({String title, String subtitle, IconData icon, VoidCallback onTap});
 
-/// "Боломж": gradient cards leading to tips, places, advice, volunteering, programs and the quiz,
+/// "Боломж": home-style cards leading to tips, places, advice, volunteering, programs and the quiz,
 /// as in the prototype. Teachers get no places card and teacher wording.
 class OpportunitiesTab extends GetView<OpportunitiesLogic> {
   const OpportunitiesTab({super.key});
@@ -107,12 +106,19 @@ class OpportunitiesTab extends GetView<OpportunitiesLogic> {
               if (failed)
                 LoadError(onRetry: controller.load)
               else if (!ready)
-                for (int i = 0; i < 4; i++) ...<Widget>[
-                  const ShimmerBox(width: double.infinity, height: 112, radius: 24),
-                  const SizedBox(height: 12),
-                ]
+                for (int i = 0; i < 4; i++) ...<Widget>[const HomeCardSkeleton(), const SizedBox(height: 14)]
               else ...<Widget>[
-                for (final _Entry e in _entries(teacher)) ...<Widget>[_GradientCard(e), const SizedBox(height: 12)],
+                // Same cards as the home screen, cycling its three colours.
+                for (final (int i, _Entry e) in _entries(teacher).indexed) ...<Widget>[
+                  HomeCard(
+                    title: e.title,
+                    subtitle: e.subtitle,
+                    art: HomeArt.values[i % HomeArt.values.length],
+                    icon: e.icon,
+                    onTap: e.onTap,
+                  ),
+                  const SizedBox(height: 14),
+                ],
                 const Padding(
                   padding: EdgeInsets.fromLTRB(4, 6, 4, 0),
                   child: Text(
@@ -125,81 +131,6 @@ class OpportunitiesTab extends GetView<OpportunitiesLogic> {
             ],
           );
         }),
-      ),
-    );
-  }
-}
-
-class _GradientCard extends StatelessWidget {
-  const _GradientCard(this.e);
-
-  final _Entry e;
-
-  @override
-  Widget build(BuildContext context) {
-    final BorderRadius radius = BorderRadius.circular(24);
-    return Semantics(
-      button: true,
-      label: '${e.title}. ${e.subtitle}',
-      excludeSemantics: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          gradient: const LinearGradient(
-            begin: Alignment(-1, -0.4),
-            end: Alignment(1, 0.4),
-            colors: <Color>[Color(0xFF2F64E6), Color(0xFF4F46E5), Color(0xFF7556D9)],
-            stops: <double>[0, 0.54, 1],
-          ),
-          boxShadow: const <BoxShadow>[BoxShadow(color: Color(0x264F5BEF), blurRadius: 22, offset: Offset(0, 10))],
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: e.onTap,
-            borderRadius: radius,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 112),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
-                child: Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            e.title,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              height: 1.25,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(e.subtitle, style: TextStyle(color: Colors.white, fontSize: 13, height: 1.4)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: 0.18),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
-                      ),
-                      child: Icon(e.icon, color: Colors.white, size: 30),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

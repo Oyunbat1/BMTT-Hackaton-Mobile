@@ -14,10 +14,13 @@ class Report {
     required this.updatedAt,
     required this.canAct,
     this.studentName,
+    this.studentPhone,
     this.description,
     this.preview,
     this.location,
     this.incidentAt,
+    this.latitude,
+    this.longitude,
   });
 
   factory Report.fromJson(Map<String, dynamic> json) {
@@ -27,6 +30,7 @@ class Report {
       id: json['id'] as int,
       refCode: json['refCode'] as String,
       studentName: student?['name'] as String?,
+      studentPhone: student?['phone'] as String?,
       schoolName: school['name'] as String? ?? '',
       isAnonymous: json['isAnonymous'] as bool? ?? false,
       // Null on SOS alerts made from the web dashboard (older API versions sent it as is).
@@ -35,6 +39,8 @@ class Report {
       description: json['description'] as String?,
       preview: json['preview'] as String?,
       location: json['location'] as String?,
+      latitude: (json['latitude'] as num?)?.toDouble(),
+      longitude: (json['longitude'] as num?)?.toDouble(),
       incidentAt: _date(json['incidentAt']),
       entryLevel: json['entryLevel'] as String,
       currentLevel: json['currentLevel'] as String,
@@ -48,6 +54,7 @@ class Report {
   final int id;
   final String refCode;
   final String? studentName; // null when anonymous (staff view)
+  final String? studentPhone; // the student's own number from Settings; null when anonymous or not set
   final String schoolName;
   final bool isAnonymous;
   final String category;
@@ -55,6 +62,10 @@ class Report {
   final String? description;
   final String? preview;
   final String? location;
+
+  /// GPS position sent with an emergency alert (only when the student turned it on).
+  final double? latitude;
+  final double? longitude;
   final DateTime? incidentAt;
   final String entryLevel;
   final String currentLevel;
@@ -159,6 +170,7 @@ class ReportMessage {
     required this.isMine,
     required this.body,
     required this.createdAt,
+    this.reaction,
   });
 
   factory ReportMessage.fromJson(Map<String, dynamic> json) => ReportMessage(
@@ -166,6 +178,7 @@ class ReportMessage {
     senderRole: json['senderRole'] as String,
     isMine: json['isMine'] as bool? ?? false,
     body: json['body'] as String,
+    reaction: json['reaction'] as String?,
     createdAt: parseApiDate(json['createdAt']) ?? DateTime.now(),
   );
 
@@ -173,6 +186,9 @@ class ReportMessage {
   final String senderRole;
   final bool isMine;
   final String body;
+
+  /// One emoji put on the message by either side, or null.
+  final String? reaction;
   final DateTime createdAt;
 
   /// "Та" for your own messages, otherwise who wrote it (a role, never a name).
