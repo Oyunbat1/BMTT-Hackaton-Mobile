@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 
 import '../../../app/widget/app_feedback.dart';
 import '../../../app/widget/home_card.dart';
+import '../../../app/model/support_content.dart';
+import '../../../app/service/support_guide.dart';
 import '../logic/mood_check_logic.dart';
 import '../state/mood_check_state.dart';
 import '../suite/mood_check_pages.dart';
@@ -272,19 +274,25 @@ class _Summary extends StatelessWidget {
                   style: TextStyle(color: _ink, fontSize: 22, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 8),
-                Text.rich(
-                  TextSpan(
-                    text: s.before,
-                    children: <InlineSpan>[
-                      TextSpan(
-                        text: s.bold,
-                        style: const TextStyle(color: _ink, fontWeight: FontWeight.w800),
-                      ),
-                      TextSpan(text: s.after),
-                    ],
-                  ),
-                  style: const TextStyle(color: Color(0xFF425884), fontSize: 14, height: 1.55),
-                ),
+                Obx(() {
+                  final GuideResult? advice = controller.state.advice.value;
+                  if (controller.state.isAsking.value) return const LinearProgressIndicator(minHeight: 3);
+                  return Text.rich(
+                    advice != null
+                        ? TextSpan(text: advice.summary)
+                        : TextSpan(
+                            text: s.before,
+                            children: <InlineSpan>[
+                              TextSpan(
+                                text: s.bold,
+                                style: const TextStyle(color: _ink, fontWeight: FontWeight.w800),
+                              ),
+                              TextSpan(text: s.after),
+                            ],
+                          ),
+                    style: const TextStyle(color: Color(0xFF425884), fontSize: 14, height: 1.55),
+                  );
+                }),
                 const SizedBox(height: 16),
                 Container(
                   decoration: BoxDecoration(
@@ -306,6 +314,50 @@ class _Summary extends StatelessWidget {
             ),
           ),
         ),
+        Obx(() {
+          final GuideResult? advice = controller.state.advice.value;
+          if (advice == null || (advice.videos.isEmpty && advice.psychologist == null)) return const SizedBox.shrink();
+          return Container(
+            margin: const EdgeInsets.only(top: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: _line),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 14, 16, 2),
+                  child: Text(
+                    'Танд тохирох',
+                    style: TextStyle(color: _ink, fontSize: 15, fontWeight: FontWeight.w800),
+                  ),
+                ),
+                for (final ({SupportVideo video, String reason}) v in advice.videos)
+                  ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.lightbulb_outline_rounded, color: _blue),
+                    title: Text(
+                      v.video.title,
+                      style: const TextStyle(color: _ink, fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(v.video.description),
+                  ),
+                if (advice.psychologist != null)
+                  ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.support_agent_rounded, color: _blue),
+                    title: Text(
+                      advice.psychologist!.psychologist.name,
+                      style: const TextStyle(color: _ink, fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(advice.psychologist!.psychologist.specialization),
+                  ),
+              ],
+            ),
+          );
+        }),
         const SizedBox(height: 16),
         if (controller.offersHelpForm) ...<Widget>[
           FilledButton.icon(

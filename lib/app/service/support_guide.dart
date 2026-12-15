@@ -1,4 +1,7 @@
+import 'package:get/get.dart';
+
 import '../model/support_content.dart';
+import 'api_client.dart';
 
 /// "Асуудлаа шууд бичих": suggests the help form, the complaint form, tips and a psychologist from what
 /// the user wrote. The server's AI reads the text ([GuideAi], back-end /api/guide); without it (offline, no
@@ -14,6 +17,7 @@ class GuideAi {
     required this.topics,
     required this.labels,
     required this.summary,
+    this.picks = const <String>[],
   });
 
   factory GuideAi.fromJson(Map<String, dynamic> json) => GuideAi(
@@ -22,6 +26,7 @@ class GuideAi {
     topics: (json['topics'] as List<dynamic>).cast<String>().where(_topics.contains).toList(),
     labels: (json['labels'] as List<dynamic>).cast<String>().take(3).toList(),
     summary: json['summary'] as String,
+    picks: (json['picks'] as List<dynamic>? ?? <dynamic>[]).cast<String>(),
   );
 
   final bool isEmergency;
@@ -31,6 +36,31 @@ class GuideAi {
   final List<String> topics;
   final List<String> labels;
   final String summary;
+
+  /// Ids of the tips ("vid-…") and the psychologist ("psy-…") the AI chose from the app's own list.
+  final List<String> picks;
+}
+
+/// Asks the server's AI about [text], giving it the tips and psychologists this user can be shown so it
+/// recommends only from them. Null when it cannot answer (offline, slow, no key): callers fall back.
+Future<GuideAi?> askGuideAi(String text, SupportContent content, {bool teacher = false}) async {
+  final String role = teacher ? 'teacher' : 'student';
+  try {
+    final Map<String, dynamic> json = await Get.find<ApiClient>()
+        .post('/guide', <String, Object>{
+          'text': text.length > 4000 ? text.substring(0, 4000) : text,
+          'items': <Map<String, String>>[
+            for (final SupportVideo v in content.videos.where((SupportVideo v) => v.targetRole == role))
+              <String, String>{'id': v.id, 'text': '${v.title}. ${v.description}'},
+            for (final Psychologist p in content.psychologists.where((Psychologist p) => p.servesRole(role)))
+              <String, String>{'id': p.id, 'text': '${p.title}: ${p.specialization}'},
+          ],
+        })
+        .timeout(const Duration(seconds: 20));
+    return GuideAi.fromJson(json);
+  } catch (_) {
+    return null;
+  }
 }
 
 const List<String> _topics = <String>['bullying_violence', 'stress_management', 'who_to_ask'];
@@ -312,6 +342,21 @@ GuideResult? analyseText(String text, SupportContent content, {bool teacher = fa
       _ => teacher ? byId('psy-maral') ?? byId('psy-temuulen') : byId('psy-enkhtuya') ?? byId('psy-temuulen'),
     };
     if (p != null) psychologist = (psychologist: p, reason: _psychologistReason(p, ranked.first, teacher));
+
+    // The AI's own picks from the list win over the topic defaults above, where it made any.
+    final List<String> picks = ai?.picks ?? const <String>[];
+    final List<SupportVideo> picked = <SupportVideo>[
+      for (final String id in picks) ...mine.where((SupportVideo v) => v.id == id),
+    ];
+    if (picked.isNotEmpty) {
+      videos
+        ..clear()
+        ..addAll(picked.take(2).map((SupportVideo v) => (video: v, reason: _videoReason(v, teacher))));
+    }
+    final Psychologist? chosen = picks.map(byId).nonNulls.firstOrNull;
+    if (chosen != null) {
+      psychologist = (psychologist: chosen, reason: _psychologistReason(chosen, ranked.first, teacher));
+    }
   }
 
   return GuideResult(

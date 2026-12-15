@@ -1,11 +1,14 @@
 import 'package:get/get.dart';
 
+import '../../../app/model/support_content.dart';
 import '../../../app/model/user_model.dart';
 import '../../../app/service/auth_service.dart';
+import '../../../app/service/support_guide.dart';
 import '../state/mood_check_state.dart';
 
-/// "Сэтгэл санаагаа таних": three questions and a kind summary, as in the prototype. Nothing is saved
-/// or sent; the answers stay on this screen.
+/// "Сэтгэл санаагаа таних": three questions and a kind summary. The server's AI reads the three answers
+/// and picks a tip and a psychologist from the app's own list; it keeps nothing. Without it (offline, no
+/// key) the fixed sentences below answer, as in the prototype.
 class MoodCheckLogic extends GetxController {
   final MoodCheckState state = MoodCheckState();
 
@@ -62,7 +65,27 @@ class MoodCheckLogic extends GetxController {
   void choose(String id) => _answer.value = id;
 
   void next() {
-    if (canContinue) state.step.value += 1;
+    if (!canContinue) return;
+    state.step.value += 1;
+    if (state.step.value == 4) _ask();
+  }
+
+  Future<void> _ask() async {
+    state.advice.value = null;
+    state.isAsking.value = true;
+    try {
+      final String answers =
+          'Сэтгэл санааны шалгалтын хариулт. Өнөөдрийн мэдрэмж: $moodLabel. '
+          'Нөлөөлсөн зүйл: $factorLabel. Одоо хэрэгтэй зүйл: $needLabel.';
+      final SupportContent content = await SupportContent.load();
+      final GuideAi? ai = await askGuideAi(answers, content, teacher: isTeacher);
+      // Answered again or left while waiting: drop the late reply.
+      if (ai != null && state.step.value == 4) {
+        state.advice.value = analyseText(answers, content, teacher: isTeacher, ai: ai);
+      }
+    } finally {
+      state.isAsking.value = false;
+    }
   }
 
   /// Returns false on the first question, so the screen closes.
@@ -76,6 +99,7 @@ class MoodCheckLogic extends GetxController {
     state.mood.value = null;
     state.factor.value = null;
     state.need.value = null;
+    state.advice.value = null;
     state.step.value = 1;
   }
 

@@ -58,5 +58,21 @@ void main() {
     expect(r.videos.first.video.id, 'vid-bullying-student');
     expect(r.isEmergency, isFalse);
     expect(analyseText('Хутга барьсан хүүхэд байна', content, ai: ai)!.isEmergency, isTrue);
+
+    // Picks from the app's list win; ids the app does not have (or for another role) are ignored.
+    final GuideResult picked = analyseText(
+      'x',
+      content,
+      ai: GuideAi(
+        isEmergency: false,
+        kind: RequestKind.help,
+        topics: const <String>['bullying_violence'],
+        labels: const <String>[],
+        summary: '',
+        picks: const <String>['vid-stress-student', 'vid-made-up', 'vid-stress-teacher', 'psy-temuulen'],
+      ),
+    )!;
+    expect(picked.videos.map((v) => v.video.id), <String>['vid-stress-student']);
+    expect(picked.psychologist?.psychologist.id, 'psy-temuulen');
   });
 }

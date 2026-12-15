@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 import '../../../app/model/support_content.dart';
-import '../../../app/service/api_client.dart';
 import '../../../app/service/support_guide.dart';
 import '../state/support_guide_state.dart';
 import '../suite/support_guide_pages.dart';
@@ -31,16 +30,10 @@ class SupportGuideLogic extends GetxController {
     state.error.value = null;
     try {
       final String written = text.text.trim();
-      GuideAi? ai;
-      try {
-        final Map<String, dynamic> json = await Get.find<ApiClient>()
-            .post('/guide', <String, String>{'text': written.length > 4000 ? written.substring(0, 4000) : written})
-            .timeout(const Duration(seconds: 20));
-        ai = GuideAi.fromJson(json);
-      } catch (_) {
-        // Offline, slow, or the server has no AI key: the keywords on the phone answer.
-      }
-      state.result.value = analyseText(written, await SupportContent.load(), ai: ai);
+      final SupportContent content = await SupportContent.load();
+      // Null when offline, slow, or the server has no AI key: the keywords on the phone answer then.
+      final GuideAi? ai = await askGuideAi(written, content);
+      state.result.value = analyseText(written, content, ai: ai);
     } finally {
       state.isWorking.value = false;
     }
