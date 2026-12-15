@@ -83,7 +83,7 @@ class SupportGuideView extends GetView<SupportGuideLogic> {
                 Obx(_results),
                 const SizedBox(height: 18),
                 const Text(
-                  'Энэ цонх зөвхөн санал гаргана. Бичвэр утаснаас гарахгүй, гаднын AI үйлчилгээ рүү дамжихгүй. '
+                  'Энэ цонх зөвхөн санал гаргана. Бичвэрийг тань ойлгохын тулд AI үйлчилгээ уншина, хадгалахгүй. '
                   'Маягт илгээх эсэхийг та өөрөө шийднэ.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: homeBodyColor, fontSize: 12, height: 1.4),

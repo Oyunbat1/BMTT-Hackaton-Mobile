@@ -1,9 +1,39 @@
 import '../model/support_content.dart';
 
 /// "Асуудлаа шууд бичих": suggests the help form, the complaint form, tips and a psychologist from what
-/// the user wrote, by keywords. Runs on the phone only; the text is not sent anywhere.
-/// A port of the prototype's helper, with its negation check fixed for Cyrillic.
+/// the user wrote. The server's AI reads the text ([GuideAi], back-end /api/guide); without it (offline, no
+/// key) the keywords below decide, on the phone. The danger check always runs on the phone as well.
+/// The keyword part is a port of the prototype's helper, with its negation check fixed for Cyrillic.
 enum RequestKind { help, report, both }
+
+/// What the server's AI understood from the text.
+class GuideAi {
+  const GuideAi({
+    required this.isEmergency,
+    required this.kind,
+    required this.topics,
+    required this.labels,
+    required this.summary,
+  });
+
+  factory GuideAi.fromJson(Map<String, dynamic> json) => GuideAi(
+    isEmergency: json['isEmergency'] as bool,
+    kind: RequestKind.values.byName(json['kind'] as String),
+    topics: (json['topics'] as List<dynamic>).cast<String>().where(_topics.contains).toList(),
+    labels: (json['labels'] as List<dynamic>).cast<String>().take(3).toList(),
+    summary: json['summary'] as String,
+  );
+
+  final bool isEmergency;
+  final RequestKind kind;
+
+  /// Most fitting first; only the three topics the videos and psychologists are filed under.
+  final List<String> topics;
+  final List<String> labels;
+  final String summary;
+}
+
+const List<String> _topics = <String>['bullying_violence', 'stress_management', 'who_to_ask'];
 
 class GuideResult {
   const GuideResult({
@@ -216,14 +246,17 @@ String _psychologistReason(Psychologist p, String topic, bool teacher) => switch
     '${p.audienceLabel} зориулсан чиглэлтэй бөгөөд ${p.formatLabel.toLowerCase()} хэлбэрээр уулзах боломжтой тул тохирно.',
 };
 
-/// Null when [text] is empty.
-GuideResult? analyseText(String text, SupportContent content, {bool teacher = false}) {
+/// Null when [text] is empty. With [ai] its reading replaces the keyword scores.
+GuideResult? analyseText(String text, SupportContent content, {bool teacher = false, GuideAi? ai}) {
   final String trimmed = text.trim();
   if (trimmed.isEmpty) return null;
   final String role = teacher ? 'teacher' : 'student';
   final List<String> segments = _segments(_normalise(trimmed));
 
-  final bool emergency = segments.any((String s) => _danger.any((RegExp p) => p.hasMatch(s) && !_dangerNegated(s, p)));
+  // Either one is enough: a missed emergency costs more than a false one.
+  final bool emergency =
+      (ai?.isEmergency ?? false) ||
+      segments.any((String s) => _danger.any((RegExp p) => p.hasMatch(s) && !_dangerNegated(s, p)));
 
   final Map<String, int> scores = <String, int>{'bullying_violence': 0, 'stress_management': 0, 'who_to_ask': 0};
   final List<String> labels = <String>[];
@@ -240,7 +273,9 @@ GuideResult? analyseText(String text, SupportContent content, {bool teacher = fa
     help += _count(s, _helpWords) + _count(s, _strongHelp) * 2;
     report += _count(s, _reportWords) + _count(s, _strongReport) * 2;
   }
-  final RequestKind kind = help > 0 && report == 0
+  final RequestKind kind = ai != null
+      ? ai.kind
+      : help > 0 && report == 0
       ? RequestKind.help
       : report > 0 && help == 0
       ? RequestKind.report
@@ -250,8 +285,10 @@ GuideResult? analyseText(String text, SupportContent content, {bool teacher = fa
       ? RequestKind.report
       : RequestKind.both;
 
-  final List<String> ranked = scores.keys.where((String t) => scores[t]! > 0).toList()
-    ..sort((String a, String b) => scores[b]!.compareTo(scores[a]!));
+  final List<String> ranked =
+      ai?.topics ??
+      (scores.keys.where((String t) => scores[t]! > 0).toList()
+        ..sort((String a, String b) => scores[b]!.compareTo(scores[a]!)));
 
   final List<({SupportVideo video, String reason})> videos = <({SupportVideo video, String reason})>[];
   ({Psychologist psychologist, String reason})? psychologist;
@@ -280,9 +317,15 @@ GuideResult? analyseText(String text, SupportContent content, {bool teacher = fa
   return GuideResult(
     isEmergency: emergency,
     kind: kind,
-    topicLabels: labels.isEmpty ? <String>['дэмжлэг хайх'] : labels,
+    topicLabels: ai != null && ai.labels.isNotEmpty
+        ? ai.labels
+        : labels.isEmpty
+        ? <String>['дэмжлэг хайх']
+        : labels,
     summary: emergency
         ? 'Шууд аюулын шинж илэрсэн тул яаралтай дугааруудыг эхэнд харууллаа.'
+        : ai != null
+        ? ai.summary
         : switch (kind) {
             RequestKind.help =>
               'Таны бичвэрээс ярилцах, зөвлөгөө ба сэтгэл зүйн дэмжлэг авах хэрэгцээ давамгайлж байна.',

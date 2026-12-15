@@ -41,4 +41,22 @@ void main() {
     expect(r.topicLabels, <String>['дэмжлэг хайх']);
     expect(r.videos, isEmpty);
   });
+
+  test('the AI reading replaces the keywords, and the phone still checks for danger', () {
+    final GuideAi ai = GuideAi.fromJson(<String, dynamic>{
+      'isEmergency': false,
+      'kind': 'report',
+      'topics': <String>['bullying_violence', 'unknown_topic'],
+      'labels': <String>['цахим дээрэлхэлт'],
+      'summary': 'Ойлголоо.',
+    });
+    // Latin script: no keyword matches, so everything below comes from the AI.
+    final GuideResult r = analyseText('namaig deerelheed baina', content, ai: ai)!;
+    expect(r.kind, RequestKind.report);
+    expect(r.topicLabels, <String>['цахим дээрэлхэлт']);
+    expect(r.summary, 'Ойлголоо.');
+    expect(r.videos.first.video.id, 'vid-bullying-student');
+    expect(r.isEmergency, isFalse);
+    expect(analyseText('Хутга барьсан хүүхэд байна', content, ai: ai)!.isEmergency, isTrue);
+  });
 }
