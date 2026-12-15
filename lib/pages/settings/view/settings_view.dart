@@ -72,6 +72,13 @@ class SettingsView extends GetView<SettingsLogic> {
           SettingsSheets.alertSound,
           danger: true,
         ),
+      if (user?.isStudent ?? false)
+        _Tile(
+          Icons.school_outlined,
+          'Сургуульдаа хэнд хандах вэ?',
+          'Багш, нийгмийн ажилтан, сэтгэл зүйч',
+          () => SettingsSheets.schoolContacts(controller),
+        ),
       if (controller.bio.available)
         _Tile(
           controller.bio.label == 'Face ID' ? Icons.face_rounded : Icons.fingerprint_rounded,

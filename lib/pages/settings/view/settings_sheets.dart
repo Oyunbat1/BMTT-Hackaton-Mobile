@@ -34,6 +34,10 @@ abstract class SettingsSheets {
     }),
   );
 
+  /// Who a student can go to at their own school, where and when.
+  static Future<void> schoolContacts(SettingsLogic logic) =>
+      _show('Сургуульдаа хэнд хандах вэ?', _SchoolContacts(logic));
+
   static Future<void> privacy() => _show(
     'Нууцлал ба мэдээлэл',
     const _Paragraphs(<String>[
@@ -48,6 +52,8 @@ abstract class SettingsSheets {
 
   static Future<void> _show(String title, Widget body) => Get.bottomSheet<void>(
     Container(
+      // A long sheet scrolls inside this height instead of running up under the status bar.
+      constraints: BoxConstraints(maxHeight: Get.height * 0.88),
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -503,6 +509,168 @@ class _MenuItem extends StatelessWidget {
         style: TextStyle(color: color, fontSize: 15, fontWeight: FontWeight.w600),
       ),
       onTap: onTap,
+    );
+  }
+}
+
+/// One person a student can go to at school. The class teacher's [role] gets the student's class added.
+typedef _Contact = ({
+  IconData icon,
+  Color color,
+  String role,
+  String name,
+  String about,
+  String where,
+  String when,
+  String phone,
+});
+
+// ponytail: example people, the same for every school. Real ones need a table per school and a
+// screen where school staff keep it up to date.
+const List<_Contact> _contacts = <_Contact>[
+  (
+    icon: Icons.school_outlined,
+    color: Color(0xFF315FC7),
+    role: 'Миний ангийн багш',
+    name: 'Б. Наранцэцэг',
+    about: 'Хичээлийн ачаалал, ангийн уур амьсгал, найз нөхдийн үл ойлголцол болон эхний ярилцлага.',
+    where: '204 тоот · 2-р давхар (ангийн өрөө)',
+    when: 'Даваа–Баасан · 08:30–17:00',
+    phone: '9900-8811',
+  ),
+  (
+    icon: Icons.volunteer_activism_outlined,
+    color: Color(0xFF146C43),
+    role: 'Нийгмийн ажилтан',
+    name: 'Э. Оюунчимэг',
+    about: 'Дээрэлхэлт, гэр бүлийн асуудал, хүүхдийн эрх, хамгааллын тусламж.',
+    where: '105 тоот · 1-р давхар',
+    when: 'Даваа–Баасан · 09:00–17:00',
+    phone: '9900-8822',
+  ),
+  (
+    icon: Icons.psychology_outlined,
+    color: Color(0xFF6B66FF),
+    role: 'Сургуулийн сэтгэл зүйч',
+    name: 'Г. Болормаа',
+    about: 'Сэтгэл санаа, түгшүүр, стресс, ганцаарчилсан зөвлөгөө. Яриа нууц хэвээр үлдэнэ.',
+    where: '108 тоот · 1-р давхар (зөвлөгөөний өрөө)',
+    when: 'Даваа, Лхагва, Баасан · 10:00–16:00',
+    phone: '9900-8833',
+  ),
+];
+
+class _SchoolContacts extends StatelessWidget {
+  const _SchoolContacts(this.logic);
+
+  final SettingsLogic logic;
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final Map<String, dynamic>? p = logic.state.profile.value;
+      final String missing = logic.state.profileLoading.value ? '…' : '—';
+      final String className = (p?['className'] as String?) ?? missing;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          const Text(
+            'Өөрийн ангийн багш, нийгмийн ажилтан, сэтгэл зүйчийн уулзах өрөө ба цагийн мэдээлэл.',
+            style: TextStyle(color: AppColors.textMuted, fontSize: 14, height: 1.45),
+          ),
+          const SizedBox(height: 14),
+          _Row('Сургууль', (p?['school'] as String?) ?? missing),
+          _Row('Анги', className),
+          const SizedBox(height: 8),
+          for (final _Contact c in _contacts)
+            Container(
+              margin: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: c.color.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: Icon(c.icon, color: c.color, size: 22),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              c == _contacts.first && p?['className'] != null ? '${c.role} · $className' : c.role,
+                              style: TextStyle(color: c.color, fontSize: 13, fontWeight: FontWeight.w700),
+                            ),
+                            Text(c.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(c.about, style: const TextStyle(color: AppColors.textMuted, fontSize: 14, height: 1.45)),
+                  const Divider(height: 22, color: AppColors.border),
+                  _ContactLine(Icons.place_outlined, 'Хаана', c.where),
+                  _ContactLine(Icons.schedule_rounded, 'Хэзээ', c.when),
+                  _ContactLine(Icons.call_outlined, 'Ажлын утас', '${c.phone} (Жишээ)'),
+                ],
+              ),
+            ),
+          const SizedBox(height: 12),
+          const Text(
+            'Энд жишээ мэдээлэл харагдаж байна. Сургууль бүр өөрийн багш, ажилтны мэдээллийг оруулна.',
+            style: TextStyle(color: AppColors.textMuted, fontSize: 12, height: 1.45),
+          ),
+        ],
+      );
+    });
+  }
+}
+
+class _ContactLine extends StatelessWidget {
+  const _ContactLine(this.icon, this.label, this.value);
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Icon(icon, size: 18, color: AppColors.textMuted),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: <InlineSpan>[
+                  TextSpan(
+                    text: '$label: ',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  TextSpan(text: value),
+                ],
+              ),
+              style: const TextStyle(fontSize: 14, height: 1.35),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
