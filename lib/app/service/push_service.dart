@@ -21,6 +21,9 @@ class PushService extends GetxService {
   final GetStorage _box = GetStorage();
   bool _ready = false;
 
+  /// Why push is not working, in words, for [status]. Empty when the last attempt went through.
+  String lastError = '';
+
   /// Staff get their inbox's topic, a student their own (for staff replies).
   static String? topicFor(AppUser? user) => switch (user?.role) {
     UserRole.student => 'student_${user!.id}',
@@ -42,11 +45,15 @@ class PushService extends GetxService {
 
   Future<void> init(Rxn<AppUser> user) async {
     if (kIsWeb || (!_ios && defaultTargetPlatform != TargetPlatform.android)) return;
-    if (_ios && _iosOptions.appId.isEmpty) return;
+    if (_ios && _iosOptions.appId.isEmpty) {
+      lastError = 'This build has no Firebase iOS config (env/firebase-ios.json)';
+      return;
+    }
     try {
       await Firebase.initializeApp(options: _ios ? _iosOptions : null);
     } catch (e) {
       debugPrint('Push off (no Firebase config?): $e');
+      lastError = 'Firebase did not start: $e';
       return;
     }
     _ready = true;
@@ -80,13 +87,45 @@ class PushService extends GetxService {
       if (old != null && old != topic) await FirebaseMessaging.instance.unsubscribeFromTopic(old);
       if (topic != null) {
         await FirebaseMessaging.instance.requestPermission(); // Android 13+ and iOS ask once
-        if (_ios && !await _apnsReady()) return; // not saved as subscribed: tried again at next start
+        if (_ios && !await _apnsReady()) {
+          lastError = 'Apple gave no push token within 5 s';
+          return; // not saved as subscribed: tried again at next start
+        }
         await FirebaseMessaging.instance.subscribeToTopic(topic);
       }
       await _box.write('pushTopic', topic);
+      lastError = '';
     } catch (e) {
       debugPrint('Push topic sync failed: $e'); // offline: tried again at next start
+      lastError = 'Subscribe failed: $e';
     }
+  }
+
+  /// What this phone knows about its own push setup, for the "Push төлөв" tile in Settings. Subscribes
+  /// again first, so the answer is current. The FCM token lets Firebase's console send a test to this phone alone.
+  // ponytail: plain English text for testers. Remove the tile before a store release.
+  Future<String> status() async {
+    final AppUser? user = Get.find<AuthService>().user.value;
+    if (!_ready) return 'Firebase: NOT started\nReason: ${lastError.isEmpty ? 'platform without push' : lastError}';
+    await sync(user);
+    final FirebaseMessaging fm = FirebaseMessaging.instance;
+    final List<String> out = <String>['Firebase: started'];
+    Future<void> line(String label, Future<String> Function() read) async {
+      try {
+        out.add('$label: ${await read().timeout(const Duration(seconds: 10))}');
+      } catch (e) {
+        out.add('$label: ERROR $e');
+      }
+    }
+
+    await line('Permission', () async => (await fm.getNotificationSettings()).authorizationStatus.name);
+    if (_ios) await line('APNs token', () async => await fm.getAPNSToken() == null ? 'NONE' : 'received');
+    // ignore: deprecated_member_use (the replacement is an event stream; one read is enough here)
+    await line('FCM token', () async => await fm.getToken() ?? 'NONE');
+    out.add('Topic wanted: ${topicFor(user) ?? '-'}');
+    out.add('Topic subscribed: ${_box.read<String>('pushTopic') ?? '-'}');
+    out.add('Last error: ${lastError.isEmpty ? '-' : lastError}');
+    return out.join('\n');
   }
 
   /// iOS can subscribe to a topic only once Apple has given the phone its push token, which takes a moment
