@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
@@ -32,12 +34,19 @@ class StudentHomePages {
 
   static bool _counting = false;
 
-  /// A system trigger (iPhone shortcut / Back Tap, Android Quick Settings tile) has no 5 s hold, so the
-  /// student gets [seconds] to cancel before the alert goes out. Back button or "Болих" cancels.
-  static Future<void> confirmEmergency({int seconds = 5}) async {
+  /// A system trigger (iPhone shortcut / Back Tap, Android Quick Settings tile, app shortcut) cannot be held, so
+  /// the hold time from Settings becomes a countdown the student can cancel (back button or "Болих"), with the
+  /// same vibration as the button. "One tap" in Settings sends at once.
+  static Future<void> confirmEmergency() async {
     if (_counting) return;
+    final int seconds = Get.find<SosPrefs>().holdSeconds.value;
+    if (seconds == 0) {
+      SosPrefs.buzz(600);
+      return showEmergency();
+    }
     _counting = true;
-    SosPrefs.buzz(300);
+    SosPrefs.buzz(40);
+    final Timer ticks = Timer.periodic(const Duration(seconds: 1), (Timer t) => SosPrefs.buzz(90));
     final bool? cancelled =
         await Get.dialog<bool>(
           AlertDialog(
@@ -65,8 +74,11 @@ class StudentHomePages {
             return false;
           },
         );
+    ticks.cancel();
     _counting = false;
-    if (cancelled == false) await showEmergency();
+    if (cancelled != false) return;
+    SosPrefs.buzz(600);
+    await showEmergency();
   }
 
   /// The hold (or one tap, see Settings) sends a high-severity report to the school inbox (same API as the help form).
