@@ -247,7 +247,6 @@ class _PsychologistCard extends StatelessWidget {
           OppMeta(Icons.apartment_rounded, p.organization),
           OppMeta(Icons.psychology_outlined, p.specialization),
           OppMeta(Icons.devices_rounded, '${p.formatLabel} · ${p.feeLabel}'),
-          // Sample number, shown as text only.
           if (p.workPhone != null) OppMeta(Icons.phone_outlined, p.workPhone!),
           if (p.advicePosts.isNotEmpty) ...<Widget>[
             const SizedBox(height: 12),

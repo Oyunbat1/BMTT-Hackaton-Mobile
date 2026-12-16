@@ -280,17 +280,15 @@ String _videoReason(SupportVideo v, bool teacher) => switch (v.topic) {
         : 'Өөртөө эсвэл найздаа хэзээ, хэнээс дэмжлэг авахыг энгийнээр тайлбарладаг тул тохирно.',
 };
 
+// Says only what is known of the real helplines: free, by phone, round the clock.
 String _psychologistReason(Psychologist p, String topic, bool teacher) => switch (topic) {
   'bullying_violence' =>
     teacher
-        ? '${p.audienceLabel} зориулсан тул эмзэг кэйс болон сэтгэл хөдлөлийн дэмжлэгт тохирно.'
-        : 'Дээрэлхэлт, харилцааны сэргэлтийн чиглэлээр сурагчидтай ажилладаг тул тохирно.',
+        ? 'Хүнд кэйсийн дараах сэтгэл зүйн байдлаа мэргэжлийн хүнтэй утсаар ярилцах боломжтой тул тохирно.'
+        : 'Дээрэлхэлт, хүчирхийллийн талаар хэзээ ч залгаж ярилцах боломжтой тул тохирно.',
   'stress_management' =>
-    teacher
-        ? 'Багшийн ажлын стресс, ядаргааг зохицуулах чиглэлээр цаг авах боломжтой тул тохирно.'
-        : 'Шалгалт, хичээлийн стресс болон сэтгэл түгшлийг бууруулахад тусалдаг тул тохирно.',
-  _ =>
-    '${p.audienceLabel} зориулсан чиглэлтэй бөгөөд ${p.formatLabel.toLowerCase()} хэлбэрээр уулзах боломжтой тул тохирно.',
+    'Стресс, сэтгэл түгшилт, нойргүйдлийн талаар 24 цагийн турш зөвлөгөө авах боломжтой тул тохирно.',
+  _ => '24 цагийн турш үнэ төлбөргүй залгаж зөвлөгөө авах боломжтой тул тохирно.',
 };
 
 /// Null when [text] is empty. With [ai] its reading replaces the keyword scores.
@@ -353,10 +351,9 @@ GuideResult? analyseText(String text, SupportContent content, {bool teacher = fa
     final List<Psychologist> fits = content.psychologists.where((Psychologist p) => p.servesRole(role)).toList();
     Psychologist? byId(String id) => fits.where((Psychologist p) => p.id == id).firstOrNull;
     final Psychologist? p = switch (ranked.first) {
-      'bullying_violence' => byId('psy-enkhtuya') ?? byId('psy-nomin') ?? fits.firstOrNull,
-      'stress_management' =>
-        teacher ? byId('psy-maral') ?? byId('psy-temuulen') : byId('psy-temuulen') ?? fits.firstOrNull,
-      _ => teacher ? byId('psy-maral') ?? byId('psy-temuulen') : byId('psy-enkhtuya') ?? byId('psy-temuulen'),
+      // 108 is the children's line (students only); 1800-2000 serves everyone.
+      'stress_management' => byId('psy-1800-2000') ?? fits.firstOrNull,
+      _ => byId('psy-108') ?? byId('psy-1800-2000') ?? fits.firstOrNull,
     };
     if (p != null) psychologist = (psychologist: p, reason: _psychologistReason(p, ranked.first, teacher));
 

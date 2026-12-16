@@ -44,7 +44,7 @@ class AdvicePost {
   final List<String> content;
 }
 
-/// A psychologist from the prototype's sample list. Names and phones are examples (marked "Жишээ").
+/// An entry of the "Сэтгэл зүйч" list: a real helpline (108, 1800-2000) or the app's own reading tips.
 class Psychologist {
   Psychologist.fromJson(Map<String, dynamic> j)
     : id = j['id'] as String,

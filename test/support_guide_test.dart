@@ -18,7 +18,7 @@ void main() {
     expect(r.kind, RequestKind.both);
     expect(r.isEmergency, isFalse);
     expect(r.videos.first.video.id, 'vid-bullying-student');
-    expect(r.psychologist?.psychologist.id, 'psy-enkhtuya');
+    expect(r.psychologist?.psychologist.id, 'psy-108');
   });
 
   test('wanting to talk points to the help form', () {
@@ -69,10 +69,10 @@ void main() {
         topics: const <String>['bullying_violence'],
         labels: const <String>[],
         summary: '',
-        picks: const <String>['vid-stress-student', 'vid-made-up', 'vid-stress-teacher', 'psy-temuulen'],
+        picks: const <String>['vid-stress-student', 'vid-made-up', 'vid-stress-teacher', 'psy-1800-2000'],
       ),
     )!;
     expect(picked.videos.map((v) => v.video.id), <String>['vid-stress-student']);
-    expect(picked.psychologist?.psychologist.id, 'psy-temuulen');
+    expect(picked.psychologist?.psychologist.id, 'psy-1800-2000');
   });
 }

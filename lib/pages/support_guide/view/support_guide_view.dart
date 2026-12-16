@@ -507,7 +507,7 @@ class _TipCard extends StatelessWidget {
   }
 }
 
-/// A sample psychologist. The phone is shown as text only: the sample numbers are not real contacts.
+/// A helpline or the app's reading tips, as the guide suggests it. The phone is shown as text.
 class _PsychologistCard extends StatelessWidget {
   const _PsychologistCard({required this.psychologist, required this.reason});
 
