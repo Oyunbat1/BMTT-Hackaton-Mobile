@@ -41,12 +41,14 @@ class UserAvatar extends StatelessWidget {
           height: size,
           child: version == null
               ? initials
-              : Image.network(
-                  '${AppConfig.apiUrl}/api/me/avatar?v=$version',
-                  headers: Get.find<ApiClient>().authHeaders,
-                  fit: BoxFit.cover,
-                  gaplessPlayback: true,
-                  errorBuilder: (_, _, _) => initials,
+              : DarkMode.photo(
+                  Image.network(
+                    '${AppConfig.apiUrl}/api/me/avatar?v=$version',
+                    headers: Get.find<ApiClient>().authHeaders,
+                    fit: BoxFit.cover,
+                    gaplessPlayback: true,
+                    errorBuilder: (_, _, _) => initials,
+                  ),
                 ),
         ),
       ),

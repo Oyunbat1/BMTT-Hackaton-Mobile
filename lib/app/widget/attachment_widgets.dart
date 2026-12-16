@@ -68,17 +68,19 @@ class PhotoThumb extends StatelessWidget {
             onTap: () => _open(),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(14),
-              child: Image(
-                image: image,
-                width: size,
-                height: size,
-                fit: BoxFit.cover,
-                gaplessPlayback: true,
-                errorBuilder: (_, _, _) => Container(
+              child: DarkMode.photo(
+                Image(
+                  image: image,
                   width: size,
                   height: size,
-                  color: AppColors.background,
-                  child: const Icon(Icons.broken_image_outlined, color: AppColors.textMuted),
+                  fit: BoxFit.cover,
+                  gaplessPlayback: true,
+                  errorBuilder: (_, _, _) => Container(
+                    width: size,
+                    height: size,
+                    color: AppColors.background,
+                    child: const Icon(Icons.broken_image_outlined, color: AppColors.textMuted),
+                  ),
                 ),
               ),
             ),
@@ -114,26 +116,28 @@ class PhotoThumb extends StatelessWidget {
   void _open() => Get.dialog<void>(
     Dialog.fullscreen(
       backgroundColor: Colors.black,
-      child: Stack(
-        children: <Widget>[
-          Positioned.fill(
-            child: InteractiveViewer(
-              maxScale: 5,
-              child: Image(image: image, fit: BoxFit.contain),
-            ),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: IconButton(
-                tooltip: 'Хаах',
-                onPressed: Get.back<void>,
-                icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28),
-                style: IconButton.styleFrom(backgroundColor: Colors.white24),
+      child: DarkMode.photo(
+        Stack(
+          children: <Widget>[
+            Positioned.fill(
+              child: InteractiveViewer(
+                maxScale: 5,
+                child: Image(image: image, fit: BoxFit.contain),
               ),
             ),
-          ),
-        ],
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: IconButton(
+                  tooltip: 'Хаах',
+                  onPressed: Get.back<void>,
+                  icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28),
+                  style: IconButton.styleFrom(backgroundColor: Colors.white24),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     ),
     useSafeArea: false,

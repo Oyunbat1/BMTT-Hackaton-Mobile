@@ -85,22 +85,29 @@ class _EmergencyButtonState extends State<EmergencyButton> with SingleTickerProv
                   height: 78,
                   padding: const EdgeInsets.all(5),
                   decoration: const BoxDecoration(color: AppColors.sosSurface, shape: BoxShape.circle),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: <Widget>[
-                      Container(
-                        alignment: Alignment.center,
-                        decoration: const BoxDecoration(color: AppColors.sos, shape: BoxShape.circle),
-                        child: _hold.isAnimating
-                            ? Text(
-                                '$left',
-                                style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900),
-                              )
-                            : const Icon(Icons.gpp_maybe_outlined, color: Colors.white, size: 34),
-                      ),
-                      if (_hold.isAnimating)
-                        CircularProgressIndicator(value: _hold.value, color: AppColors.sosText, strokeWidth: 4),
-                    ],
+                  // Stays the alarm red in dark mode.
+                  child: DarkMode.photo(
+                    Stack(
+                      fit: StackFit.expand,
+                      children: <Widget>[
+                        Container(
+                          alignment: Alignment.center,
+                          decoration: const BoxDecoration(color: AppColors.sos, shape: BoxShape.circle),
+                          child: _hold.isAnimating
+                              ? Text(
+                                  '$left',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 26,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                )
+                              : const Icon(Icons.gpp_maybe_outlined, color: Colors.white, size: 34),
+                        ),
+                        if (_hold.isAnimating)
+                          CircularProgressIndicator(value: _hold.value, color: AppColors.sosText, strokeWidth: 4),
+                      ],
+                    ),
                   ),
                 );
               },

@@ -63,6 +63,7 @@ class SettingsView extends GetView<SettingsLogic> {
           controller.bio.enabled.value ? 'Асаалттай' : 'Унтраалттай',
           controller.toggleBiometric,
         ),
+      _Tile(Icons.dark_mode_outlined, 'Бараан горим', DarkMode.on.value ? 'Асаалттай' : 'Унтраалттай', DarkMode.toggle),
       _Tile(Icons.menu_book_outlined, 'Аппын заавар', 'PDF заавар нээх', SettingsPages.openGuide),
       _Tile(Icons.shield_outlined, 'Нууцлал ба мэдээлэл', 'Аюулгүй байдлын тайлбар', SettingsSheets.privacy),
       _Tile(Icons.logout_rounded, 'Гарах', 'Системээс гарах', () => _confirmLogout(context)),
