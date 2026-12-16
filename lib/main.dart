@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -31,24 +32,29 @@ Future<void> main() async {
 class SosApp extends StatelessWidget {
   const SosApp({super.key});
 
-  static const double _column = 600;
+  static const double _design = 540;
 
-  // ponytail: on a tablet the whole app (screens, sheets, dialogs) is the phone layout in a
-  // centred 600-wide column, and MediaQuery reports that width so nothing stretches. Ceiling:
-  // the side margins stay empty. Upgrade: two-pane layouts per screen if tablets become the
-  // main device.
+  // ponytail: on a tablet the whole app (screens, sheets, dialogs) is laid out as if the short
+  // side were 540 wide, then scaled up to fill the screen, so nothing is left empty at the sides.
+  // Ceiling: a bigger phone layout, not a tablet one. Upgrade: two-pane layouts per screen if
+  // tablets become the main device.
   static Widget? _tablet(BuildContext context, Widget? child) {
     final MediaQueryData mq = MediaQuery.of(context);
-    if (child == null || mq.size.width <= _column) return child;
-    return ColoredBox(
-      color: AppColors.background,
-      child: Center(
-        child: SizedBox(
-          width: _column,
-          child: MediaQuery(
-            data: mq.copyWith(size: Size(_column, mq.size.height)),
-            child: ClipRect(child: child),
+    final double scale = mq.size.shortestSide / _design;
+    if (child == null || kIsWeb || scale <= 1) return child;
+    final Size size = mq.size / scale;
+    return FittedBox(
+      child: SizedBox.fromSize(
+        size: size,
+        child: MediaQuery(
+          data: mq.copyWith(
+            size: size,
+            devicePixelRatio: mq.devicePixelRatio * scale,
+            padding: mq.padding / scale,
+            viewPadding: mq.viewPadding / scale,
+            viewInsets: mq.viewInsets / scale,
           ),
+          child: child,
         ),
       ),
     );

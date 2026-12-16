@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -46,7 +47,10 @@ abstract class AppFeedback {
     );
   }
 
-  static Widget frame(Widget child) => Center(
-    child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: child),
-  );
+  /// The 480 column is for a browser window only; phones and tablets use the whole screen.
+  static Widget frame(Widget child) => !kIsWeb
+      ? child
+      : Center(
+          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: child),
+        );
 }
