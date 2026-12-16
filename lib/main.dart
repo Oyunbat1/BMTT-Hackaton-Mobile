@@ -31,6 +31,29 @@ Future<void> main() async {
 class SosApp extends StatelessWidget {
   const SosApp({super.key});
 
+  static const double _column = 600;
+
+  // ponytail: on a tablet the whole app (screens, sheets, dialogs) is the phone layout in a
+  // centred 600-wide column, and MediaQuery reports that width so nothing stretches. Ceiling:
+  // the side margins stay empty. Upgrade: two-pane layouts per screen if tablets become the
+  // main device.
+  static Widget? _tablet(BuildContext context, Widget? child) {
+    final MediaQueryData mq = MediaQuery.of(context);
+    if (child == null || mq.size.width <= _column) return child;
+    return ColoredBox(
+      color: AppColors.background,
+      child: Center(
+        child: SizedBox(
+          width: _column,
+          child: MediaQuery(
+            data: mq.copyWith(size: Size(_column, mq.size.height)),
+            child: ClipRect(child: child),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
@@ -46,7 +69,7 @@ class SosApp extends StatelessWidget {
         GestureDetector(
           behavior: HitTestBehavior.translucent,
           onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-          child: child,
+          child: _tablet(context, child),
         ),
       ),
     );
