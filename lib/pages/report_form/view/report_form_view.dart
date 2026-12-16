@@ -543,13 +543,62 @@ Widget _contactTile(ReportFormLogic controller) {
     value: usable && controller.state.allowContact.value,
     onChanged: usable ? (bool? v) => controller.setAllowContact(v ?? false) : null,
     title: const Text('Надтай эргэн холбогдож болно', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-    subtitle: Text(
-      phone == null
-          ? 'Тохиргоо › Миний бүртгэл хэсэгт утасны дугаараа нэмнэ үү'
-          : anonymous
-          ? 'Нэрээ нууцалсан үед дугаар харагдахгүй'
-          : 'Багш, удирдлагад $phone дугаар харагдана',
-      style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted),
+    subtitle: phone == null
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              const Text('Утасны дугаар бүртгэлгүй.', style: TextStyle(fontSize: 12.5, color: AppColors.textMuted)),
+              TextButton.icon(
+                onPressed: () => _addPhone(controller),
+                icon: const Icon(Icons.person_add_alt_1_outlined, size: 18),
+                label: const Text(
+                  'Миний бүртгэлд утасны дугаар нэмэх',
+                  style: TextStyle(fontWeight: FontWeight.w700, decoration: TextDecoration.underline),
+                ),
+                style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 44)),
+              ),
+            ],
+          )
+        : Text(
+            anonymous ? 'Нэрээ нууцалсан үед дугаар харагдахгүй' : 'Багш, удирдлагад $phone дугаар харагдана',
+            style: const TextStyle(fontSize: 12.5, color: AppColors.textMuted),
+          ),
+  );
+}
+
+/// Adds the phone number to the account without leaving the form.
+Future<void> _addPhone(ReportFormLogic controller) {
+  final TextEditingController text = TextEditingController();
+  final RxnString error = RxnString();
+  final RxBool busy = false.obs;
+  Future<void> save() async {
+    busy.value = true;
+    error.value = await controller.savePhone(text.text);
+    busy.value = false;
+    if (error.value == null) {
+      Get.back<void>();
+      AppFeedback.success('Хадгалагдлаа');
+    }
+  }
+
+  return Get.dialog<void>(
+    Obx(
+      () => AlertDialog(
+        backgroundColor: Colors.white,
+        title: const Text('Утасны дугаар', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+        content: TextField(
+          controller: text,
+          autofocus: true,
+          keyboardType: TextInputType.phone,
+          autocorrect: false,
+          onSubmitted: (_) => save(),
+          decoration: InputDecoration(errorText: error.value, errorMaxLines: 2, hintText: 'Жишээ нь: 88112233'),
+        ),
+        actions: <Widget>[
+          TextButton(onPressed: () => Get.back<void>(), child: const Text('Болих')),
+          FilledButton(onPressed: busy.value ? null : save, child: const Text('Хадгалах')),
+        ],
+      ),
     ),
   );
 }

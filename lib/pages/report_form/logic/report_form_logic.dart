@@ -69,6 +69,20 @@ class ReportFormLogic extends GetxController {
 
   void setAllowContact(bool value) => state.allowContact.value = value;
 
+  /// Saves the student's phone number to their account from this form. Returns an error to show, or null.
+  Future<String?> savePhone(String value) async {
+    final String v = value.trim();
+    if (!RegExp(r'^\+?\d{8,15}$').hasMatch(v)) return 'Утасны дугаараа зөв оруулна уу (8 орон)';
+    try {
+      await Get.find<ApiClient>().patch('/me', <String, dynamic>{'phone': v});
+    } on ApiException catch (e) {
+      return e.message;
+    }
+    state.phone.value = v;
+    state.allowContact.value = true;
+    return null;
+  }
+
   Future<void> _loadPhone() async {
     try {
       final Map<String, dynamic> data = await Get.find<ApiClient>().get('/me');
